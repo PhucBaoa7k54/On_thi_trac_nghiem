@@ -95,7 +95,7 @@
                         <i class="fa-solid fa-sliders"></i>
                     </div>
                     <h2 class="text-lg font-bold text-slate-900">Cấu Hình Thông Số Bài Thi Trắc Nghiệm</h2>
-                    <p class="text-xs text-slate-500 mt-1">Chọn thông số phù hợp để bắt đầu làm bài[cite: 5].</p>
+                    <p class="text-xs text-slate-500 mt-1">Chọn thông số phù hợp để bắt đầu làm bài.</p>
                 </div>
 
                 <form id="configForm" onsubmit="event.preventDefault(); validateAndStartExam();" class="space-y-6">
@@ -197,7 +197,7 @@
         <div id="step-exam" class="hidden w-full flex-1 flex justify-center items-start pt-2">
             <div id="quiz-container">
                 <div class="quiz-header">
-                    <h1 class="text-xl font-bold tracking-wide">BÀI THI TRẮC NGHIỆM LUẬT TTHC 2015</h1>
+                    <h1 class="text-xl font-bold tracking-wide">BÀI THI TRẮC NGHIỆM</h1>
                 </div>
 
                 <!-- Exam Screen -->
@@ -256,7 +256,7 @@
             <div>
                 <h3 class="font-bold text-slate-900 text-base">Phát hiện bài làm chưa hoàn thành!</h3>
                 <p class="text-xs text-slate-500 mt-1 leading-relaxed" id="resumeModalInfo">
-                    Bạn đang làm dở ở <b>câu <span id="resumeQNum">1</span></b> với thời gian còn lại <b><span id="resumeTimeLeft">00:00</span></b>[cite: 5].
+                    Bạn đang làm dở ở <b>câu <span id="resumeQNum">1</span></b> với thời gian còn lại <b><span id="resumeTimeLeft">00:00</span></b>.
                 </p>
             </div>
             <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 flex justify-around font-semibold border border-slate-200">
@@ -282,7 +282,6 @@
         // Dữ liệu ngân hàng câu hỏi tích hợp sẵn từ file Luật TTHC 2015
         const questionBank = [
 // ==================== UNIT 9: COMPANY INTERNAL FINANCE ====================
-  [
   {
     "q": "Câu 1 (Unit 7 - I.1): JPMorgan Chase considers .......... customers' personal information a top priority.",
     "options": ["protect", "protecting", "to protect", "protected"],

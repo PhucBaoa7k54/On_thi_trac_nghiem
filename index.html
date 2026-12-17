@@ -1,2092 +1,721 @@
 <!DOCTYPE html>
 <html lang="vi" class="h-full bg-slate-100">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ Thống Thi Trắc Nghiệm</title>
-    
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#f0f7ff',
-                            100: '#e0effe',
-                            500: '#0284c7',
-                            600: '#0284c7',
-                            700: '#0369a1',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-        :root { --primary: #003366; --accent: #c0392b; --bg: #fdfdfd; }
-        body { font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif; }
-        
-        #quiz-container { background: white; width: 100%; max-width: 900px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); overflow: hidden; }
-        .quiz-header { background: var(--primary); color: white; padding: 22px; text-align: center; }
-        .info-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px 24px; background: #f8fafc; border-bottom: 2px solid #e2e8f0; font-weight: 600; font-size: 0.875rem; }
-        .quiz-content { padding: 28px; }
-        .question-box { font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 20px; line-height: 1.5; }
-        .option-btn { display: block; width: 100%; padding: 14px 18px; margin-bottom: 12px; border: 2px solid #e2e8f0; border-radius: 10px; text-align: left; cursor: pointer; font-size: 0.95rem; font-weight: 500; transition: all 0.2s; background: #fff; color: #334155; }
-        .option-btn:hover { background: #f0f7ff; border-color: #38bdf8; color: #0284c7; }
-        .correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; font-weight: 700; }
-        .wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
-        .explanation { margin-top: 20px; padding: 18px; background: #fef3c7; border-left: 6px solid #f59e0b; line-height: 1.6; border-radius: 0 10px 10px 0; color: #78350f; font-size: 0.9rem; }
-        .btn-action { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
-        .btn-action:hover { opacity: 0.92; transform: translateY(-1px); }
-        
-        .radio-card input[type="radio"]:checked + div {
-            border-color: #0284c7;
-            background-color: #f0f9ff;
-            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
-        }
-        .radio-card input[type="radio"]:checked + div .radio-dot {
-            border-color: #0284c7;
-            background-color: #0284c7;
-        }
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Hệ Thống Thi Trắc Nghiệm</title>
+ 
+<!-- Tailwind CSS CDN -->
+ <script src="https://cdn.tailwindcss.com"></script>
+ <script>
+ tailwind.config = {
+ theme: {
+ extend: {
+ colors: {
+ brand: {
+ 50: '#f0f7ff',
+ 100: '#e0effe',
+ 500: '#0284c7',
+ 600: '#0284c7',
+ 700: '#0369a1',
+ }
+ }
+ }
+ }
+ }
+ </script>
+ <!-- FontAwesome Icons -->
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+ 
+<style>
+ @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+ :root { --primary: #003366; --accent: #c0392b; --bg: #fdfdfd; }
+ body { font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif; }
+ 
+#quiz-container { background: white; width: 100%; max-width: 900px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); overflow: hidden; }
+ .quiz-header { background: var(--primary); color: white; padding: 22px; text-align: center; }
+ .info-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px 24px; background: #f8fafc; border-bottom: 2px solid #e2e8f0; font-weight: 600; font-size: 0.875rem; }
+ .quiz-content { padding: 28px; }
+ .question-box { font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 20px; line-height: 1.5; }
+ .option-btn { display: block; width: 100%; padding: 14px 18px; margin-bottom: 12px; border: 2px solid #e2e8f0; border-radius: 10px; text-align: left; cursor: pointer; font-size: 0.95rem; font-weight: 500; transition: all 0.2s; background: #fff; color: #334155; }
+ .option-btn:hover { background: #f0f7ff; border-color: #38bdf8; color: #0284c7; }
+ .correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; font-weight: 700; }
+ .wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+ .explanation { margin-top: 20px; padding: 18px; background: #fef3c7; border-left: 6px solid #f59e0b; line-height: 1.6; border-radius: 0 10px 10px 0; color: #78350f; font-size: 0.9rem; }
+ .btn-action { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+ .btn-action:hover { opacity: 0.92; transform: translateY(-1px); }
+ 
+.radio-card input[type="radio"]:checked + div {
+ border-color: #0284c7;
+ background-color: #f0f9ff;
+ box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+ }
+ .radio-card input[type="radio"]:checked + div .radio-dot {
+ border-color: #0284c7;
+ background-color: #0284c7;
+ }
 
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-    </style>
+ ::-webkit-scrollbar { width: 6px; height: 6px; }
+ ::-webkit-scrollbar-track { background: #f1f5f9; }
+ ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+ </style>
 </head>
 <body class="h-full min-h-screen bg-slate-100 flex flex-col text-slate-800 antialiased">
 
-    <!-- NAVIGATION HEADER -->
-    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div>
-                    <h1 class="font-bold text-white text-base sm:text-lg flex items-center gap-2">
-                        <i class="fa-solid fa-scale-balanced text-sky-400"></i> Ôn Thi Trắc Nghiệm
-                    </h1>
-                    <p class="text-xs text-slate-400 hidden sm:block">Ngân hàng câu hỏi</p>
-                </div>
-            </div>
-
-            <div class="flex items-center space-x-2 sm:space-x-3">
-                <button onclick="goToExamConfig()" id="tabBtnConfig" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 text-white flex items-center gap-1.5 transition-all">
-                    <i class="fa-solid fa-sliders"></i> <span>Cấu Hình Bài Thi</span> 
-                    <span id="bankBadge" class="ml-1 bg-emerald-500 text-white px-1.5 py-0.2 rounded-full text-[10px]">0 câu</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center items-center">
-
-        <!-- ======================================================================= -->
-        <!-- MÀN HÌNH CHỌN CẤU HÌNH BÀI THI -->
-        <!-- ======================================================================= -->
-        <div id="step-config" class="w-full flex-1 flex justify-center items-center py-4">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full p-6 sm:p-8">
-                <div class="text-center mb-6 pb-4 border-b border-slate-100">
-                    <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center mx-auto mb-3 text-xl font-bold">
-                        <i class="fa-solid fa-sliders"></i>
-                    </div>
-                    <h2 class="text-lg font-bold text-slate-900">Cấu Hình Thông Số Bài Thi Trắc Nghiệm</h2>
-                    <p class="text-xs text-slate-500 mt-1">Chọn thông số phù hợp để bắt đầu làm bài.</p>
-                </div>
-
-                <form id="configForm" onsubmit="event.preventDefault(); validateAndStartExam();" class="space-y-6">
-                    
-                    <!-- 1. Chọn số câu hỏi làm bài -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-800 mb-2 flex items-center gap-1">
-                            <span>1. Chọn số lượng câu hỏi làm bài</span> <span class="text-rose-500 font-bold">*</span>
-                        </label>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                            <label class="radio-card cursor-pointer">
-                                <input type="radio" name="numExamQuestions" value="20" class="sr-only">
-                                <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
-                                    <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
-                                    <span class="text-xs font-bold text-slate-700">20 Câu</span>
-                                </div>
-                            </label>
-
-                            <label class="radio-card cursor-pointer">
-                                <input type="radio" name="numExamQuestions" value="40" class="sr-only" checked>
-                                <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
-                                    <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
-                                    <span class="text-xs font-bold text-slate-700">40 Câu</span>
-                                </div>
-                            </label>
-
-                            <label class="radio-card cursor-pointer">
-                                <input type="radio" name="numExamQuestions" value="60" class="sr-only">
-                                <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
-                                    <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
-                                    <span class="text-xs font-bold text-slate-700">60 Câu</span>
-                                </div>
-                            </label>
-
-                            <label class="radio-card cursor-pointer">
-                                <input type="radio" name="numExamQuestions" value="ALL" class="sr-only">
-                                <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
-                                    <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
-                                    <span class="text-xs font-bold text-slate-700">Toàn Bộ</span>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- 2. Thời gian làm bài tổng thể -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-800 mb-2 flex items-center gap-1">
-                            <span>2. Chọn thời gian làm bài tổng thể</span> <span class="text-rose-500 font-bold">*</span>
-                        </label>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                            <label class="radio-card cursor-pointer">
-                                <input type="radio" name="totalExamTime" value="15" class="sr-only">
-                                <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
-                                    <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
-                                    <span class="text-xs font-bold text-slate-700">15 Phút</span>
-                                </div>
-                            </label>
-
-                            <label class="radio-card cursor-pointer">
-                                <input type="radio" name="totalExamTime" value="30" class="sr-only">
-                                <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
-                                    <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
-                                    <span class="text-xs font-bold text-slate-700">30 Phút</span>
-                                </div>
-                            </label>
-
-                            <label class="radio-card cursor-pointer">
-                                <input type="radio" name="totalExamTime" value="45" class="sr-only" checked>
-                                <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
-                                    <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
-                                    <span class="text-xs font-bold text-slate-700">45 Phút</span>
-                                </div>
-                            </label>
-
-                            <label class="radio-card cursor-pointer">
-                                <input type="radio" name="totalExamTime" value="60" class="sr-only">
-                                <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
-                                    <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
-                                    <span class="text-xs font-bold text-slate-700">60 Phút</span>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Action Buttons -->
-                    <div class="pt-4 border-t border-slate-100 flex items-center justify-end">
-                        <button type="submit" class="px-8 py-3 bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-700 hover:to-emerald-700 text-white rounded-xl text-xs font-bold shadow-lg transition-all flex items-center gap-2">
-                            <i class="fa-solid fa-play"></i> BẮT ĐẦU LÀM BÀI THI
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-
-        <!-- ======================================================================= -->
-        <!-- MÀN HÌNH LÀM BÀI THI & KẾT QUẢ -->
-        <!-- ======================================================================= -->
-        <div id="step-exam" class="hidden w-full flex-1 flex justify-center items-start pt-2">
-            <div id="quiz-container">
-                <div class="quiz-header">
-                    <h1 class="text-xl font-bold tracking-wide">BÀI THI TRẮC NGHIỆM</h1>
-                </div>
-
-                <!-- Exam Screen -->
-                <div id="quiz-screen">
-                    <div class="info-bar">
-                        <span>Tiến độ: <span id="q-current" class="text-sky-600">1</span>/<span id="q-total">40</span></span>
-                        <span class="text-indigo-600"><i class="fa-solid fa-hourglass-half mr-1"></i>Thời gian còn lại: <span id="total-time-left">45:00</span></span>
-                        <span>
-                            Đúng: <span id="score-count" style="color: #28a745;">0</span> | 
-                            Sai: <span id="wrong-count" style="color: #dc3545;">0</span>
-                        </span>
-                    </div>
-                    <div class="quiz-content">
-                        <div id="question-text" class="question-box"></div>
-                        <div id="options-list"></div>
-                        <div id="exp-area" class="explanation hidden"></div>
-                        <div style="text-align: right; margin-top: 20px;">
-                            <button id="btn-next" class="btn-action hidden" onclick="handleNext()">
-                                TIẾP THEO &rarr;
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Result Screen -->
-                <div id="result-screen" class="hidden" style="text-align: center; padding: 40px 20px;">
-                    <h2 class="text-xl font-bold text-slate-800">KẾT THÚC BÀI KIỂM TRA</h2>
-                    <h1 id="final-stats" class="text-4xl font-black text-sky-700 my-4">0/40</h1>
-                    <div id="fail-info" style="color: red; margin-bottom: 20px;" class="text-sm font-medium"></div>
-                    <div class="flex flex-wrap justify-center gap-2">
-                        <button class="btn-action" onclick="restartWithErrors()">
-                            <i class="fa-solid fa-rotate-right"></i> ÔN LẠI CÂU SAI
-                        </button>
-                        <button class="btn-action" style="background:#0284c7" onclick="goToExamConfig()">
-                            <i class="fa-solid fa-sliders"></i> TẠO BÀI THI MỚI
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- Notification Toast -->
-    <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs">
-        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
-        <span id="toastMessage">Thông báo!</span>
-    </div>
-
-    <!-- Modal Tiếp Tục Bài Làm (Resume Saved Progress) -->
-    <div id="resumeModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 text-center space-y-4">
-            <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
-                <i class="fa-solid fa-clock-rotate-left"></i>
-            </div>
-            <div>
-                <h3 class="font-bold text-slate-900 text-base">Phát hiện bài làm chưa hoàn thành!</h3>
-                <p class="text-xs text-slate-500 mt-1 leading-relaxed" id="resumeModalInfo">
-                    Bạn đang làm dở ở <b>câu <span id="resumeQNum">1</span></b> với thời gian còn lại <b><span id="resumeTimeLeft">00:00</span></b>.
-                </p>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 flex justify-around font-semibold border border-slate-200">
-                <span>Đúng: <b id="resumeCorrect" class="text-emerald-600">0</b></span>
-                <span>|</span>
-                <span>Sai: <b id="resumeWrong" class="text-rose-600">0</b></span>
-                <span>|</span>
-                <span>Tổng: <b id="resumeTotal" class="text-sky-600">0</b> câu</span>
-            </div>
-            <div class="flex items-center gap-3 pt-2">
-                <button onclick="discardSavedExam()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all">
-                    <i class="fa-solid fa-rotate-left mr-1"></i> Làm lại từ đầu
-                </button>
-                <button onclick="resumeSavedExam()" class="flex-1 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-md transition-all">
-                    <i class="fa-solid fa-play mr-1"></i> Tiếp tục làm bài
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- SYSTEM CORE LOGIC -->
-    <script>
-        // Dữ liệu ngân hàng câu hỏi tích hợp sẵn từ file Luật TTHC 2015
-        const questionBank = [
-// ==================== UNIT 9: COMPANY INTERNAL FINANCE ====================
-  {
-    "q": "Câu 1 (Unit 7 - I.1): JPMorgan Chase considers .......... customers' personal information a top priority.",
-    "options": ["protect", "protecting", "to protect", "protected"],
-    "correct": 1,
-    "exp": "'consider + V-ing' nghĩa là xem xét/coi việc làm gì đó là quan trọng."
-  },
-  {
-    "q": "Câu 2 (Unit 7 - I.2): Banks have to offer big bonuses in order to keep their .......... performing staff.",
-    "options": ["best", "most", "more", "less"],
-    "correct": 0,
-    "exp": "'best-performing staff' nghĩa là những nhân viên có thành tích tốt nhất."
-  },
-  {
-    "q": "Câu 3 (Unit 7 - I.3): So, if I have got it .......... there are about six different types of banks in the UK.",
-    "options": ["good", "true", "right", "financier"],
-    "correct": 2,
-    "exp": "'if I have got it right' nghĩa là nếu tôi hiểu đúng thì..."
-  },
-  {
-    "q": "Câu 4 (Unit 7 - I.4): The bank offers .......... services for international money transfers.",
-    "options": ["finance", "portfolio", "network", "division"],
-    "correct": 2,
-    "exp": "'network' (mạng lưới) phù hợp với ngữ cảnh mạng lưới dịch vụ chuyển tiền quốc tế."
-  },
-  {
-    "q": "Câu 5 (Unit 7 - I.5): Customers should carefully read the .......... terms of a loan before signing an agreement.",
-    "options": ["financial", "full", "financially", "none"],
-    "correct": 0,
-    "exp": "'financial terms' nghĩa là các điều khoản tài chính của một khoản vay."
-  },
-  {
-    "q": "Câu 6 (Unit 7 - I.6): The local branch has agreed .......... its online security system next year.",
-    "options": ["improve", "improving", "to improve", "improved"],
-    "correct": 2,
-    "exp": "'agree + to V' nghĩa là đồng ý làm gì."
-  },
-  {
-    "q": "Câu 7 (Unit 7 - I.7): We have to know how much .......... the company really makes, what other expenses or debts it has.",
-    "options": ["credit", "loans", "payments", "profit"],
-    "correct": 3,
-    "exp": "'make profit' nghĩa là tạo ra lợi nhuận."
-  },
-  {
-    "q": "Câu 8 (Unit 7 - I.8): We will not be monitoring workers, but we do .......... you to stick to this timing.",
-    "options": ["expect", "think", "sure", "consider"],
-    "correct": 0,
-    "exp": "'expect somebody to do something' nghĩa là kỳ vọng/mong đợi ai làm gì."
-  },
-  {
-    "q": "Câu 9 (Unit 7 - I.9): There wasn't much .......... left after the sale.",
-    "options": ["quota", "bargain", "stock", "import"],
-    "correct": 2,
-    "exp": "'stock' (hàng tồn kho/hàng hóa) phù hợp với ngữ cảnh còn lại sau đợt giảm giá."
-  },
-  {
-    "q": "Câu 10 (Unit 7 - I.10): You should .......... your PIN immediately if you think someone knows it.",
-    "options": ["exchange", "replace", "change", "convert"],
-    "correct": 2,
-    "exp": "'change your PIN' nghĩa là đổi mã PIN."
-  },
-  {
-    "q": "Câu 11 (Unit 7 - II.1.1): [Order confirmation] I am (1).......... this email to confirm your recent order with Home Furnishing.",
-    "options": ["send", "to send", "sending", "sent"],
-    "correct": 2,
-    "exp": "Thì hiện tại tiếp diễn 'am sending' diễn tả hành động đang thực hiện ngay lúc viết thư."
-  },
-  {
-    "q": "Câu 12 (Unit 7 - II.1.2): [Order confirmation] Your order has been (2).........., and your items will be sent on January 17th.",
-    "options": ["packed", "processed", "made", "did"],
-    "correct": 1,
-    "exp": "Đơn hàng đã được xử lý ('has been processed') và sẽ được gửi đi."
-  },
-  {
-    "q": "Câu 13 (Unit 7 - II.1.3): [Order confirmation] Please let us know if you would prefer (3).......... these items delivered in the morning or the afternoon.",
-    "options": ["delivering", "to have", "to having", "had"],
-    "correct": 1,
-    "exp": "'prefer to have something done' nghĩa là thích được giao hàng hơn."
-  },
-  {
-    "q": "Câu 14 (Unit 7 - II.1.4): [Order confirmation] Thank you for (4).......... Home furnishings.",
-    "options": ["realizing", "seeing", "knowing", "using"],
-    "correct": 3,
-    "exp": "'using Home furnishings' nghĩa là sử dụng sản phẩm/dịch vụ của Home furnishings."
-  },
-  {
-    "q": "Câu 15 (Unit 7 - II.1.5): [Order confirmation] Your (5).........., John Smith, Sales Manager.",
-    "options": ["sincerely", "best wishes", "faithfully", "loves"],
-    "correct": 0,
-    "exp": "'Yours sincerely' là cách kết thư trang trọng phổ biến."
-  },
-  {
-    "q": "Câu 16 (Unit 7 - II.2.1): [Memo - Elizabeth] She has to (1).......... the appointment you (2).......... for this afternoon.",
-    "options": ["book", "cancel", "delete", "damage"],
-    "correct": 1,
-    "exp": "Vì tòa nhà bị hỏa hoạn và phải đóng cửa nên cô ấy phải hủy cuộc hẹn ('cancel the appointment')."
-  },
-  {
-    "q": "Câu 17 (Unit 7 - II.2.2): [Memo - Elizabeth] She has to cancel the appointment you (2).......... for this afternoon.",
-    "options": ["made", "did", "had", "got"],
-    "correct": 0,
-    "exp": "Cụm từ cố định 'make an appointment' (đặt/lên lịch hẹn), chia quá khứ đơn là 'made'."
-  },
-  {
-    "q": "Câu 18 (Unit 7 - II.2.3): [Memo - Elizabeth] There was a fire in her office building last night, and they have had to shut the whole building. There was a lot of (3)..........",
-    "options": ["ruins", "broke", "damage", "injuries"],
-    "correct": 2,
-    "exp": "'a lot of damage' nghĩa là có nhiều thiệt hại (do hỏa hoạn)."
-  },
-  {
-    "q": "Câu 19 (Unit 7 - II.2.4): [Memo - Elizabeth] ...she can meet you tomorrow if you don't (4).......... meeting here instead of at her office.",
-    "options": ["need", "mind", "have", "attend"],
-    "correct": 1,
-    "exp": "'if you don't mind + V-ing' nghĩa là nếu bạn không ngại việc..."
-  },
-  {
-    "q": "Câu 20 (Unit 7 - II.2.5): [Memo - Elizabeth] Please, ring her as soon as (5)..........",
-    "options": ["quick", "quickly", "possible", "possibly"],
-    "correct": 2,
-    "exp": "Cụm cố định 'as soon as possible' nghĩa là càng sớm càng tốt."
-  },
-  {
-    "q": "Câu 21 (Unit 7 - III.1.1): What amenity is NOT offered at Avalon Condominiums?",
-    "options": ["A garage", "An outdoor hot tub", "A swimming pool", "A physical fitness center"],
-    "correct": 1,
-    "exp": "Bài viết nhắc đến '12-person hot tub for year-round enjoyment' và 'rooftop Olympic-size pool', không nhắc đến 'outdoor hot tub'."
-  },
-  {
-    "q": "Câu 22 (Unit 7 - III.1.2): How many garages is Avalon Condominiums opposite?",
-    "options": ["1", "2", "22", "24"],
-    "correct": 1,
-    "exp": "Đoạn văn nêu Avalon nằm đối diện ('across from') hai gara ('two 24-hour secure garages')."
-  },
-  {
-    "q": "Câu 23 (Unit 7 - III.1.3): What service is close to Avalon Condominiums?",
-    "options": ["A beauty salon", "A gasoline station", "A helicopter airport", "A luxury car dealership"],
-    "correct": 2,
-    "exp": "Avalon nằm đối diện 'downtown helipad' (bãi đáp trực thăng / sân bay trực thăng)."
-  },
-  {
-    "q": "Câu 24 (Unit 7 - III.1.4): Which statement is true about the complimentary services at Avalon Condominiums?",
-    "options": ["Avalon announces any guest's arrival.", "Avalon holds free parties periodically.", "Avalon provides ticket services.", "Avalon provides security guards."],
-    "correct": 3,
-    "exp": "Bài đọc đề cập có 'protection services and escorts 24/7/365'."
-  },
-  {
-    "q": "Câu 25 (Unit 7 - III.1.5): Where can you relax at Avalon Condominiums?",
-    "options": ["a rooftop pool", "a 12-person hot tub", "a flower garden", "both A and B are correct"],
-    "correct": 3,
-    "exp": "Để thư giãn và giải trí, Avalon có cả hồ bơi trên sân thượng và bồn tắm nước nóng 12 người."
-  },
-  {
-    "q": "Câu 26 (Unit 7 - III.2.1): What is the main reason for debt in holiday spending?",
-    "options": ["Credit cards", "Luxury gifts", "Travel expenses", "High interest"],
-    "correct": 0,
-    "exp": "Bài viết nêu: 'The use of credit cards is the main source of debt in holiday spending.'"
-  },
-  {
-    "q": "Câu 27 (Unit 7 - III.2.2): How much does the average American owe?",
-    "options": ["$7,000", "$15,000", "$18,000", "$5,000"],
-    "correct": 0,
-    "exp": "Bài viết nêu: 'the average American has a debt of $7,000.'"
-  },
-  {
-    "q": "Câu 28 (Unit 7 - III.2.3): Who is this article for?",
-    "options": ["Clients of bank (customers)", "Financial advisors", "Holiday shoppers", "Bank managers"],
-    "correct": 0,
-    "exp": "Ghi chú trong bài chỉ rõ bài báo dành cho 'clients of bank (customer)'."
-  },
-  {
-    "q": "Câu 29 (Unit 7 - III.2.4): What can cause debts to increase?",
-    "options": ["Interest", "Gift vouchers", "Bank fees", "Cashback"],
-    "correct": 0,
-    "exp": "Bài viết nêu: 'Interest, can significantly increase the final costs.'"
-  },
-  {
-    "q": "Câu 30 (Unit 7 - III.2.5): When was this memo probably sent?",
-    "options": ["October", "December", "November", "January"],
-    "correct": 0,
-    "exp": "Ghi chú trong bài viết là 'Oct' (tháng 10, vì tháng tới là Thanksgiving)."
-  },
-  {
-    "q": "Câu 31 (Unit 8 - I.1): As a shareholder or stockholder, your .......... gives your rights to vote at the annual company meeting.",
-    "options": ["invest", "investing", "invested", "investment"],
-    "correct": 3,
-    "exp": "Sau tính từ sở hữu 'your' cần danh từ 'investment' (khoản đầu tư/cổ phần đầu tư)."
-  },
-  {
-    "q": "Câu 32 (Unit 8 - I.2): It is crucial that .......... accurate information before issuing shares.",
-    "options": ["provide", "provides", "provided", "has provided"],
-    "correct": 0,
-    "exp": "Sau tính từ 'crucial that...' dùng bàng thái cách (nguyên mẫu không 'to'): 'provide'."
-  },
-  {
-    "q": "Câu 33 (Unit 8 - I.3): Every analyst should keep a .......... of important market data for future reference.",
-    "options": ["briefing", "return", "copy", "tip"],
-    "correct": 2,
-    "exp": "'keep a copy of...' nghĩa là lưu giữ một bản sao dữ liệu thị trường quan trọng."
-  },
-  {
-    "q": "Câu 34 (Unit 8 - I.4): A company that wants to offer its shares to the public must first come to the market .......... an IPO, an Initial Public Offering.",
-    "options": ["with", "through", "of", "over"],
-    "correct": 1,
-    "exp": "'come to the market through an IPO' nghĩa là lên sàn/ra thị trường thông qua IPO."
-  },
-  {
-    "q": "Câu 35 (Unit 8 - I.5): Retail investors must submit the application .......... Friday to join the IPO.",
-    "options": ["by", "during", "with", "for"],
-    "correct": 0,
-    "exp": "'by Friday' nghĩa là muộn nhất là vào thứ Sáu (hạn chót)."
-  },
-  {
-    "q": "Câu 36 (Unit 8 - I.6): .......... market volatility, many institutional investors remained bullish.",
-    "options": ["Although", "In spite of", "Because", "However"],
-    "correct": 1,
-    "exp": "'In spite of + cụm danh từ' (market volatility) nghĩa là mặc dù thị trường biến động."
-  },
-  {
-    "q": "Câu 37 (Unit 8 - I.7): Once a stock has a .......... price, investors can buy and sell the stock everyday.",
-    "options": ["quotation", "quoted", "quoting", "quotedly"],
-    "correct": 1,
-    "exp": "'quoted price' nghĩa là giá niêm yết."
-  },
-  {
-    "q": "Câu 38 (Unit 8 - I.8): The best way to invest in the stock market is to invest in a general .........., in which a manager decides which shares to buy or sell.",
-    "options": ["fund", "loan", "interest", "sale"],
-    "correct": 0,
-    "exp": "'general fund' (quỹ chung / quỹ đầu tư) do người quản lý quỹ quyết định mua bán cổ phiếu."
-  },
-  {
-    "q": "Câu 39 (Unit 8 - I.9): This initial offer to investors is .......... by an investment bank which supports the company and organizes the first day of trading.",
-    "options": ["organize", "organized", "organization", "organizing"],
-    "correct": 1,
-    "exp": "Bị động 'is + V-ed/PII': 'is organized by an investment bank'."
-  },
-  {
-    "q": "Câu 40 (Unit 8 - I.10): If an IPO is successful, the company's shares .......... perform well on the first trading day.",
-    "options": ["will", "would", "must", "can"],
-    "correct": 0,
-    "exp": "Câu điều kiện loại 1 (mệnh đề 'If' chia hiện tại đơn 'is') nên mệnh đề chính dùng 'will + V'."
-  },
-  {
-    "q": "Câu 41 (Unit 8 - II.1.1): [Memo - Tennis promotion] We are trying to (1).......... use of our tennis courts and facilities.",
-    "options": ["vote", "lend", "increase", "decrease"],
-    "correct": 2,
-    "exp": "Để chứng minh có nhu cầu sử dụng sân tennis, trung tâm muốn tăng ('increase') việc sử dụng."
-  },
-  {
-    "q": "Câu 42 (Unit 8 - II.1.2): [Memo - Tennis promotion] At the moment, many of our courts are (2).......... ever used.",
-    "options": ["hardly", "harded", "hardness", "hardedly"],
-    "correct": 0,
-    "exp": "'hardly ever' nghĩa là hầu như không bao giờ."
-  },
-  {
-    "q": "Câu 43 (Unit 8 - II.1.3): [Memo - Tennis promotion] If we want to maintain government (3).........., we need to show that there really is a demand for these facilities.",
-    "options": ["paying", "lending", "submitting", "funding"],
-    "correct": 3,
-    "exp": "'government funding' nghĩa là nguồn tài trợ / ngân sách cấp từ chính phủ."
-  },
-  {
-    "q": "Câu 44 (Unit 8 - II.1.4): [Memo - Tennis promotion] I am planning (4).......... displaying the following poster in every local leisure center.",
-    "options": ["in", "on", "of", "to"],
-    "correct": 1,
-    "exp": "'plan on + V-ing' nghĩa là dự định làm gì."
-  },
-  {
-    "q": "Câu 45 (Unit 8 - II.1.5): [Memo - Tennis promotion] Before I send it to the printer, could you take a look and give me your (5).......... and suggestions?",
-    "options": ["reviews", "comments", "reports", "predicts"],
-    "correct": 1,
-    "exp": "'comments and suggestions' nghĩa là ý kiến nhận xét và đề xuất."
-  },
-  {
-    "q": "Câu 46 (Unit 8 - II.2.1): [Letter to Mr. Plumb] I have seen your designs in some local hotels and am very (1).......... with your work.",
-    "options": ["impressed", "impressive", "impressing", "impression"],
-    "correct": 0,
-    "exp": "'be impressed with somebody/something' nghĩa là bị ấn tượng với ai/điều gì."
-  },
-  {
-    "q": "Câu 47 (Unit 8 - II.2.2): [Letter to Mr. Plumb] The company has a policy of not providing (2).......... or services to competing businesses...",
-    "options": ["funds", "loans", "materials", "facilities"],
-    "correct": 2,
-    "exp": "Cung cấp nguyên vật liệu ('materials') hoặc dịch vụ."
-  },
-  {
-    "q": "Câu 48 (Unit 8 - II.2.3): [Letter to Mr. Plumb] I (3).......... that I will not be able to provide you with the fabric you need.",
-    "options": ["choose", "regret", "apologize", "exempt"],
-    "correct": 1,
-    "exp": "'I regret that...' nghĩa là tôi rất tiếc rằng..."
-  },
-  {
-    "q": "Câu 49 (Unit 8 - II.2.4): [Letter to Mr. Plumb] Mr. Alderwood will be (4).......... from our meeting tomorrow.",
-    "options": ["absence", "absent", "absently", "absented"],
-    "correct": 1,
-    "exp": "'be absent from...' nghĩa là vắng mặt ở..."
-  },
-  {
-    "q": "Câu 50 (Unit 8 - II.2.5): [Letter to Mr. Plumb] I think you will be very pleased (5).......... his services.",
-    "options": ["with", "at", "to", "of"],
-    "correct": 0,
-    "exp": "'be pleased with something' nghĩa là hài lòng với điều gì."
-  },
-  {
-    "q": "Câu 51 (Unit 8 - III.1.1): Who is the intended audience for this Web page?",
-    "options": ["Sports fans", "Insurance salesmen", "Video game enthusiasts", "Fair patrons"],
-    "correct": 0,
-    "exp": "Trang web quảng bá khu ghế VIP xem các trận đấu của đội Raiders tại Legend Field nên hướng tới người hâm mộ thể thao."
-  },
-  {
-    "q": "Câu 52 (Unit 8 - III.1.2): What is mainly being advertised?",
-    "options": ["An item used to store small objects", "A piece of furniture for people's homes", "Events for friends, families, and coworkers to attend", "Remodeled pre-purchased spaces for events"],
-    "correct": 3,
-    "exp": "Quảng cáo tập trung vào 'VIP box seats' đã được cải tạo và nâng cấp ('remodeled and updated')."
-  },
-  {
-    "q": "Câu 53 (Unit 8 - III.1.3): What items are NOT complimentary with the box?",
-    "options": ["Food and drinks", "Personal waiters", "Audio and video entertainment", "Comfortable chairs"],
-    "correct": 1,
-    "exp": "Đồ ăn/thức uống, TV/giải trí, ghế ngả massage đều được đề cập, không đề cập phục vụ bàn riêng (personal waiters)."
-  },
-  {
-    "q": "Câu 54 (Unit 8 - III.1.4): The word \"outfitted\" in paragraph 2, line 6, is closest in meaning to",
-    "options": ["clothed", "equipped", "overwhelmed", "satisfied"],
-    "correct": 1,
-    "exp": "'outfitted' trong ngữ cảnh trang bị ghế cho các khu VIP gần nghĩa nhất với 'equipped' (được trang bị)."
-  },
-  {
-    "q": "Câu 55 (Unit 8 - III.1.5): What have the sliding glass windows been replaced with?",
-    "options": ["carbon-fiber material", "plastic material", "glass - fiber material", "glare-resistant material"],
-    "correct": 3,
-    "exp": "Bài đọc ghi: 'sliding glass windows have been replaced with glare-resistant material'."
-  },
-  {
-    "q": "Câu 56 (Unit 8 - III.2.1): How much experience should preferred candidates have?",
-    "options": ["Two-three years", "Four years", "Five years", "No experience"],
-    "correct": 0,
-    "exp": "Thông báo tuyển dụng yêu cầu tối thiểu 'two-three years of experience'."
-  },
-  {
-    "q": "Câu 57 (Unit 8 - III.2.2): How often is the Golden Oaks Times published?",
-    "options": ["Weekly", "Daily", "Monthly", "Yearly"],
-    "correct": 0,
-    "exp": "Thư nhắc đến 'this week's Golden Oaks Times', cho thấy báo xuất bản hằng tuần (Weekly)."
-  },
-  {
-    "q": "Câu 58 (Unit 8 - III.2.3): Where must qualified candidates have a degree from?",
-    "options": ["An accredited university", "Any local college", "A private institute", "A technical school"],
-    "correct": 0,
-    "exp": "Ứng viên phải có bằng từ 'an accredited university'."
-  },
-  {
-    "q": "Câu 59 (Unit 8 - III.2.4): What is the maximum salary possible?",
-    "options": ["$75,000", "$45,000", "$60,000", "$85,000"],
-    "correct": 0,
-    "exp": "Mức lương tối đa được nêu là '$75,000' mỗi năm."
-  },
-  {
-    "q": "Câu 60 (Unit 8 - III.2.5): Which university did Mr Fenwood graduate?",
-    "options": ["University of California, Davis", "Stanford University", "UCLA", "UC Berkeley"],
-    "correct": 0,
-    "exp": "Alex Fenwood tốt nghiệp 'University of California, Davis'."
-  },
-  {
-    "q": "Câu 61 (Unit 9 - I.1): The café Bong runs a membership program, and members are .......... to a 15% discount.",
-    "options": ["close", "subject", "apt", "entitled"],
-    "correct": 3,
-    "exp": "Cấu trúc 'be entitled to something' nghĩa là có quyền được hưởng ưu đãi/quyền lợi gì."
-  },
-  {
-    "q": "Câu 62 (Unit 9 - I.2): The company delayed its expansion plans .......... rising operating costs.",
-    "options": ["because of", "because", "although", "since"],
-    "correct": 0,
-    "exp": "'because of + cụm danh từ' (rising operating costs) chỉ nguyên nhân."
-  },
-  {
-    "q": "Câu 63 (Unit 9 - I.3): If we offer incentives for quick payment, our customers .......... more quickly.",
-    "options": ["will pay", "would pay", "should pay", "must pay"],
-    "correct": 0,
-    "exp": "Câu điều kiện loại 1 ('If we offer...'), mệnh đề chính dùng 'will pay'."
-  },
-  {
-    "q": "Câu 64 (Unit 9 - I.4): General Motors plans to .......... shareholders a higher dividend this year.",
-    "options": ["offer", "deduct", "calculate", "reduce"],
-    "correct": 0,
-    "exp": "'offer shareholders a higher dividend' nghĩa là chi trả/đề xuất cổ tức cao hơn cho cổ đông."
-  },
-  {
-    "q": "Câu 65 (Unit 9 - I.5): Its machines have to be .......... every three years because of new technology and this uses up a lot of its profits every year.",
-    "options": ["replace", "replacing", "replaced", "replacement"],
-    "correct": 2,
-    "exp": "Dạng bị động 'have to be + V-ed/PII': 'have to be replaced'."
-  },
-  {
-    "q": "Câu 66 (Unit 9 - I.6): One of the finance managers .......... responsible for preparing the annual income statement.",
-    "options": ["is", "are", "were", "have been"],
-    "correct": 0,
-    "exp": "Chủ ngữ chính là 'One' (số ít) nên động từ chia số ít là 'is'."
-  },
-  {
-    "q": "Câu 67 (Unit 9 - I.7): The site is worth $20m, but .......... needs modernization and the company doesn't have the funds to do the work.",
-    "options": ["bad", "badly", "worse", "worst"],
-    "correct": 1,
-    "exp": "Trạng từ 'badly' bổ nghĩa cho động từ 'needs modernization' (cần được hiện đại hóa gấp/trầm trọng)."
-  },
-  {
-    "q": "Câu 68 (Unit 9 - I.8): The company has recovered .......... a huge setback, but it still has a lot of things to do to improve its sales.",
-    "options": ["for", "except", "from", "despite"],
-    "correct": 2,
-    "exp": "'recover from something' nghĩa là phục hồi sau điều gì (thất bại/khó khăn)."
-  },
-  {
-    "q": "Câu 69 (Unit 9 - I.9): A research shows that when a company .......... its operating costs, its profits usually increase.",
-    "options": ["reduces", "reduce", "reducing", "reduced"],
-    "correct": 0,
-    "exp": "Chủ ngữ 'a company' số ít, thì hiện tại đơn dùng 'reduces'."
-  },
-  {
-    "q": "Câu 70 (Unit 9 - I.10): If the company had higher operating profits, it .......... pay larger dividends to its shareholders.",
-    "options": ["will", "would", "can", "must"],
-    "correct": 1,
-    "exp": "Câu điều kiện loại 2 ('If the company had...'), mệnh đề chính dùng 'would + V'."
-  },
-  {
-    "q": "Câu 71 (Unit 9 - II.1.1): [Bonanza Magazine] I am writing about my subscription to Bonanza Magazine, (1).......... is due to end on November 30.",
-    "options": ["which", "it", "this", "mine"],
-    "correct": 0,
-    "exp": "Đại từ quan hệ 'which' thay thế cho 'my subscription to Bonanza Magazine' sau dấu phẩy."
-  },
-  {
-    "q": "Câu 72 (Unit 9 - II.1.2): [Bonanza Magazine] I would like to renew subscription for a (2).......... 6 months.",
-    "options": ["farther", "further", "long", "longer"],
-    "correct": 1,
-    "exp": "'a further 6 months' nghĩa là thêm 6 tháng nữa."
-  },
-  {
-    "q": "Câu 73 (Unit 9 - II.1.3): [Bonanza Magazine] I'm also interested in (3).......... out more about other similar publications you offer.",
-    "options": ["find", "finds", "finding", "found"],
-    "correct": 2,
-    "exp": "Sau giới từ 'in' dùng V-ing: 'finding out more'."
-  },
-  {
-    "q": "Câu 74 (Unit 9 - II.1.4): [Bonanza Magazine] ...more about other similar (4).......... you offer.",
-    "options": ["activities", "publications", "courses", "vacancies"],
-    "correct": 1,
-    "exp": "Tạp chí Bonanza cung cấp các ấn phẩm ('publications') tương tự."
-  },
-  {
-    "q": "Câu 75 (Unit 9 - II.1.5): [Bonanza Magazine] I look forward to (5).......... your reply and your instructions...",
-    "options": ["receive", "received", "receiving", "will receive"],
-    "correct": 2,
-    "exp": "Cấu trúc 'look forward to + V-ing': 'receiving your reply'."
-  },
-  {
-    "q": "Câu 76 (Unit 9 - II.2.1): [Eastern Electricity Company] As requested, I checked the (1).......... for your electricity usage last month.",
-    "options": ["receipt", "loan", "bill", "statement"],
-    "correct": 2,
-    "exp": "Hóa đơn tiền điện tháng trước là 'bill'."
-  },
-  {
-    "q": "Câu 77 (Unit 9 - II.2.2): [Eastern Electricity Company] It seems as though you were mistakenly charged at a higher rate than usual. (2).........., we have made a change to your bill...",
-    "options": ["Likewise", "Instead", "As a result", "For example"],
-    "correct": 2,
-    "exp": "'As a result' (Kết quả là) chỉ hệ quả của việc tính sai mức giá cao hơn."
-  },
-  {
-    "q": "Câu 78 (Unit 9 - II.2.3): [Eastern Electricity Company] To be specific, we deducted $68.49 in accordance (3).......... the actual rate...",
-    "options": ["with", "for", "from", "of"],
-    "correct": 0,
-    "exp": "Cụm cố định 'in accordance with' nghĩa là phù hợp với / theo đúng."
-  },
-  {
-    "q": "Câu 79 (Unit 9 - II.2.4): [Eastern Electricity Company] Your monthly bill has been modified (4).......... the change.",
-    "options": ["to reflect", "is reflecting", "will reflect", "reflects"],
-    "correct": 0,
-    "exp": "Động từ nguyên mẫu có 'to' ('to reflect') chỉ mục đích điều chỉnh hóa đơn."
-  },
-  {
-    "q": "Câu 80 (Unit 9 - II.2.5): [Eastern Electricity Company] We would like to express our apologies for this (5)..........",
-    "options": ["request", "cancelation", "policy", "error"],
-    "correct": 3,
-    "exp": "Xin lỗi vì sai sót ('error') khi tính nhầm mức giá."
-  },
-  {
-    "q": "Câu 81 (Unit 9 - III.1.1): What is the main topic of the article?",
-    "options": ["Steelman Corporation is preparing to open a new manufacturing plant.", "Steelman Corporation is working to reduce pollution at its facility.", "Steelman Corporation has recently launched a new advertising campaign.", "Steelman Corporation has implemented a successful recycling approach."],
-    "correct": 1,
-    "exp": "Bài viết nói về việc Steelman giảm khí thải độc hại 25% và hạn chế ô nhiễm tại nhà máy."
-  },
-  {
-    "q": "Câu 82 (Unit 9 - III.1.2): What does Steelman Corporation manufacture?",
-    "options": ["Construction materials", "Household chemicals", "Electronic devices", "Hybrid vehicles"],
-    "correct": 0,
-    "exp": "Công ty sản xuất sản phẩm thép và sắt dùng trong xây dựng ('building and construction')."
-  },
-  {
-    "q": "Câu 83 (Unit 9 - III.1.3): The word \"conditions\" in paragraph 2, line 3, is the closest in meaning to",
-    "options": ["states", "evaluations", "appearances", "terms"],
-    "correct": 3,
-    "exp": "'conditions of the program' ở đây nghĩa là các điều kiện/điều khoản của chương trình ('terms')."
-  },
-  {
-    "q": "Câu 84 (Unit 9 - III.1.4): What is indicated about the Go Green Program?",
-    "options": ["It was first implemented five years ago.", "It was devised by the CEO of Steelman Corporation.", "It has been positively received by local residents.", "It has resulted in an increase in profits at Steelman Corporation."],
-    "correct": 2,
-    "exp": "Bài viết nêu người dân địa phương khen ngợi cam kết giảm ô nhiễm của công ty khi tham gia chương trình."
-  },
-  {
-    "q": "Câu 85 (Unit 9 - III.1.5): How many employees are there at its Boston plant?",
-    "options": ["less than one thousand", "more than one thousand", "from one - two thousand", "just under two thousand"],
-    "correct": 1,
-    "exp": "Bài viết nêu nhà máy ở Boston có 'more than one thousand employees'."
-  },
-  {
-    "q": "Câu 86 (Unit 9 - III.2.1): What time does Mr. Knowles hope to check out?",
-    "options": ["2:00 pm", "11:00 am", "12:00 pm", "1:00 pm"],
-    "correct": 0,
-    "exp": "Ông Knowles hỏi liệu có thể trả phòng lúc 'around 2:00 p.m.' không."
-  },
-  {
-    "q": "Câu 87 (Unit 9 - III.2.2): What will Mr. Knowles do before leaving the hotel?",
-    "options": ["have business meeting", "go shopping", "visit the spa", "call the manager"],
-    "correct": 0,
-    "exp": "Ông ấy dự định có cuộc họp kinh doanh ('lunchtime business meetings') trước khi rời đi."
-  },
-  {
-    "q": "Câu 88 (Unit 9 - III.2.3): Where can clients pay for their stay?",
-    "options": ["in the lobby", "at the pool", "in the room", "at the station"],
-    "correct": 0,
-    "exp": "Khách chưa thanh toán trước có thể thanh toán tại sảnh khách sạn ('in the hotel lobby')."
-  },
-  {
-    "q": "Câu 89 (Unit 9 - III.2.4): Whom can clients pay for their stay?",
-    "options": ["the receptionist", "the bellboy", "the chef", "the security guard"],
-    "correct": 0,
-    "exp": "Khách có thể thanh toán cho lễ tân ('the receptionist')."
-  },
-  {
-    "q": "Câu 90 (Unit 9 - III.2.5): Where can Mr. Knowles store luggage during meeting?",
-    "options": ["at front desk", "in the car", "in the kitchen", "at the train station"],
-    "correct": 0,
-    "exp": "Khách sạn sẽ giữ hành lý tại quầy lễ tân ('at the front desk') trong lúc họp."
-  },
-  {
-    "q": "Câu 91 (Review 1 - I.1): In the UK, the primary sector is .......... up of farming and energy-related activities.",
-    "options": ["making", "made", "to make", "makes"],
-    "correct": 1,
-    "exp": "Cụm cố định 'be made up of' nghĩa là cấu thành từ / bao gồm."
-  },
-  {
-    "q": "Câu 92 (Review 1 - I.2): Many investors look for .......... companies with strong long-term growth.",
-    "options": ["profit", "profitable", "profitability", "profitably"],
-    "correct": 1,
-    "exp": "Tính từ 'profitable' bổ nghĩa cho danh từ 'companies' (các công ty có lợi nhuận/sinh lời)."
-  },
-  {
-    "q": "Câu 93 (Review 1 - I.3): Most companies .......... shares to raise money for future expansion.",
-    "options": ["issue", "spread", "quote", "underwrite"],
-    "correct": 0,
-    "exp": "'issue shares' nghĩa là phát hành cổ phiếu."
-  },
-  {
-    "q": "Câu 94 (Review 1 - I.4): Despite government support, the sector has .......... from 20% to 15% of GDP over the past twenty years.",
-    "options": ["rose", "grown", "decreased", "increased"],
-    "correct": 2,
-    "exp": "Giảm từ 20% xuống 15% GDP là 'decreased'."
-  },
-  {
-    "q": "Câu 95 (Review 1 - I.5): .......... agriculture employs only 1% of the workforce, it produces 60% of UK food.",
-    "options": ["Although", "Despite", "However", "In spite of"],
-    "correct": 0,
-    "exp": "'Although + mệnh đề' (agriculture employs...) diễn tả sự tương phản."
-  },
-  {
-    "q": "Câu 96 (Review 1 - I.6): The retail bank focuses on individual customers, .......... the investment bank mainly serves large companies.",
-    "options": ["because", "whereas", "therefore", "unless"],
-    "correct": 1,
-    "exp": "'whereas' nghĩa là trong khi đó, dùng để đối lập hai vế."
-  },
-  {
-    "q": "Câu 97 (Review 1 - I.7): What special .......... do they offer companies?",
-    "options": ["auditors", "investors", "incentives", "mergers"],
-    "correct": 2,
-    "exp": "'special incentives' nghĩa là các ưu đãi/chính sách khuyến khích đặc biệt."
-  },
-  {
-    "q": "Câu 98 (Review 1 - I.8): The cash flow of a company is a simple record of the real .......... of money into, and out of, the company's accounts.",
-    "options": ["movement", "move", "moving", "moved"],
-    "correct": 0,
-    "exp": "'movement of money' nghĩa là sự dịch chuyển của dòng tiền."
-  },
-  {
-    "q": "Câu 99 (Review 1 - I.9): During her internship, she .......... working with the finance team.",
-    "options": ["enjoyed", "wanted", "would like", "decided"],
-    "correct": 0,
-    "exp": "'enjoy + V-ing' (enjoyed working)."
-  },
-  {
-    "q": "Câu 100 (Review 1 - I.10): The financial adviser encouraged the company .......... its operating costs.",
-    "options": ["reduce", "reducing", "to reduce", "reduced"],
-    "correct": 2,
-    "exp": "'encourage somebody to do something' (encouraged the company to reduce)."
-  },
-  {
-    "q": "Câu 101 (Review 1 - II.1.1): [Fundraiser] Lake Street Middle School will (1).......... its fall fundraiser today.",
-    "options": ["begin", "beginning", "began", "to begin"],
-    "correct": 0,
-    "exp": "Sau 'will' dùng động từ nguyên mẫu 'begin'."
-  },
-  {
-    "q": "Câu 102 (Review 1 - II.1.2): [Fundraiser] Boys and girls from Lake Street Middle School will be (2).......... candy and raffle tickets...",
-    "options": ["eating", "selling", "holding", "waiting"],
-    "correct": 1,
-    "exp": "Gây quỹ bằng cách bán ('selling') kẹo và vé xổ số."
-  },
-  {
-    "q": "Câu 103 (Review 1 - II.1.3): [Fundraiser] ...for their (3).......... trip to Washington, D.C.",
-    "options": ["firm", "annual", "arrival", "cost"],
-    "correct": 1,
-    "exp": "'annual trip' nghĩa là chuyến đi hằng năm."
-  },
-  {
-    "q": "Câu 104 (Review 1 - II.1.4): [Fundraiser] There will be four (4).......... raffle ticket numbers.",
-    "options": ["winning", "win", "to win", "won"],
-    "correct": 0,
-    "exp": "'winning raffle ticket numbers' nghĩa là các số vé trúng thưởng."
-  },
-  {
-    "q": "Câu 105 (Review 1 - II.1.5): [Fundraiser] Each winning number will be (5).......... a gift certificate to Maplewood mall for $25.",
-    "options": ["participated", "seen", "reached", "awarded"],
-    "correct": 3,
-    "exp": "Mỗi vé trúng sẽ được trao ('will be awarded') phiếu quà tặng $25."
-  },
-  {
-    "q": "Câu 106 (Review 1 - II.2.1): [New cash desks] We (1).......... waiting for delivery of the new cash desks since March.",
-    "options": ["had", "were", "have been", "would have been"],
-    "correct": 2,
-    "exp": "Có 'since March' nên dùng thì hiện tại hoàn thành tiếp diễn: 'have been waiting'."
-  },
-  {
-    "q": "Câu 107 (Review 1 - II.2.2): [New cash desks] The delivery (2).......... because of shipping problems...",
-    "options": ["delayed", "was delayed", "were delayed", "is delaying"],
-    "correct": 1,
-    "exp": "Việc giao hàng bị trì hoãn -> bị động quá khứ đơn 'was delayed'."
-  },
-  {
-    "q": "Câu 108 (Review 1 - II.2.3): [New cash desks] We (3).......... a training workshop for all checkout staff on April 30th.",
-    "options": ["hold", "held", "be hold", "be held"],
-    "correct": 0,
-    "exp": "Sau 'will' dùng nguyên mẫu chủ động 'hold' (tổ chức buổi đào tạo)."
-  },
-  {
-    "q": "Câu 109 (Review 1 - II.2.4): [New cash desks] Staff will be paid for the workshop and attendance is (4)..........",
-    "options": ["effective", "mandatory", "secondly", "priority"],
-    "correct": 1,
-    "exp": "Vì nhân viên được trả lương cho buổi đào tạo nên việc tham dự là bắt buộc ('mandatory')."
-  },
-  {
-    "q": "Câu 110 (Review 1 - II.2.5): [New cash desks] According to trials, it (5).......... handling cash much easier and more secure.",
-    "options": ["make", "making", "makes", "will have made"],
-    "correct": 2,
-    "exp": "Chủ ngữ 'it' số ít, thì hiện tại đơn dùng 'makes'."
-  },
-  {
-    "q": "Câu 111 (Review 1 - III.1.1): What is the main idea of this memo?",
-    "options": ["Certain employees did not get an education experience.", "Certain employees are underqualified.", "Certain employees are conducting business improperly.", "Certain employees are under review."],
-    "correct": 0,
-    "exp": "Memo thông báo về buổi đào tạo trực tuyến bị bỏ lỡ và cách xem lại bản lưu trữ."
-  },
-  {
-    "q": "Câu 112 (Review 1 - III.1.2): What is true about the referenced webinar?",
-    "options": ["It can be found in a network folder.", "It can be accessed in an online database.", "A makeup presentation will be in the conference room.", "Copies will be sent via internal office mail."],
-    "correct": 1,
-    "exp": "Có thể xem các buổi đào tạo trực tuyến lưu trữ qua đăng ký trên website đào tạo liên tục."
-  },
-  {
-    "q": "Câu 113 (Review 1 - III.1.3): In the e-mail, the word \"circumstances\" in paragraph 1, line 5, is closest in meaning to?",
-    "options": ["situations", "expectations", "qualifications", "activities"],
-    "correct": 0,
-    "exp": "'circumstances' (hoàn cảnh/trường hợp) tương đương với 'situations'."
-  },
-  {
-    "q": "Câu 114 (Review 1 - III.1.4): What is suggested about Ms. Vanders?",
-    "options": ["She is an assistant manager at the company.", "She was away on maternity leave.", "She is the creator of the archives.", "She reports directly to Ms. Crank."],
-    "correct": 0,
-    "exp": "Memo nêu sau ngày 17/3 cần gặp hoặc gửi email cho trợ lý quản lý (assistant manager), và Amanda viết thư hỏi Mari."
-  },
-  {
-    "q": "Câu 115 (Review 1 - III.1.5): What information does Ms.Crank request?",
-    "options": ["point of contact for the situation", "her payment information for February", "additional education sessions", "policies regarding maternity leave"],
-    "correct": 2,
-    "exp": "Amanda hỏi liệu có các khóa đào tạo bắt buộc nào khác mà cô ấy có thể đã bỏ lỡ khi nghỉ thai sản hay không."
-  },
-  {
-    "q": "Câu 116 (Review 1 - III.2.6): Why was this e-mail sent?",
-    "options": ["answer an enquiry", "confirm a booking", "cancel a reservation", "request a refund"],
-    "correct": 0,
-    "exp": "Email bắt đầu bằng 'Thanks for your enquiry about staying with us...' để trả lời thắc mắc của khách."
-  },
-  {
-    "q": "Câu 117 (Review 1 - III.2.7): When is Mr. Rogers thinking of staying at the hotel?",
-    "options": ["24th of June", "12th of June", "24th of July", "1st of June"],
-    "correct": 0,
-    "exp": "Email ngày 12/6 nêu có phòng trống vào ngày 24 ('available on the 24th'), tức 24th of June."
-  },
-  {
-    "q": "Câu 118 (Review 1 - III.2.8): If Mr. Rogers does not use the Wired-For-Business plan, where can he use the internet?",
-    "options": ["in hotel lobby", "in business suite", "at the pool", "at the airport"],
-    "correct": 0,
-    "exp": "Có internet không dây tại sảnh khách sạn ('in the hotel lobby') với phí kết nối tiêu chuẩn."
-  },
-  {
-    "q": "Câu 119 (Review 1 - III.2.9): How much does \"Wired-for-Business Plan\" cost per day?",
-    "options": ["12.95 USD", "15.00 USD", "10.50 USD", "24.00 USD"],
-    "correct": 0,
-    "exp": "Tờ thông tin ghi mức giá cố định mỗi ngày là '12.95 USD'."
-  },
-  {
-    "q": "Câu 120 (Review 1 - III.2.10): If you have purchased the Wired-For-Business Plan, what do you have to pay extra for?",
-    "options": ["international phone calls", "local phone calls", "long-distance calls within the US", "high-speed Internet"],
-    "correct": 0,
-    "exp": "Gói bao gồm cuộc gọi nội hạt và đường dài trong nước Mỹ, không bao gồm cuộc gọi quốc tế ('international phone calls')."
-  },
-  {
-    "q": "Câu 121 (Unit 10 - I.1): A company's .......... report is a comprehensive document containing complex details, including its financial accounts.",
-    "options": ["financial", "economic", "strategic", "annual"],
-    "correct": 3,
-    "exp": "'annual report' nghĩa là báo cáo thường niên của công ty."
-  },
-  {
-    "q": "Câu 122 (Unit 10 - I.2): It is a legal requirement for public companies to publish an annual report each year and send it to all ..........",
-    "options": ["publishers", "shareholders", "investors", "sellers"],
-    "correct": 1,
-    "exp": "Công ty đại chúng bắt buộc gửi báo cáo thường niên cho tất cả cổ đông ('shareholders')."
-  },
-  {
-    "q": "Câu 123 (Unit 10 - I.3): Most of the patient files are stored .......... secure cabinets on the fourth floor...",
-    "options": ["over", "by", "to", "in"],
-    "correct": 3,
-    "exp": "Hồ sơ được lưu giữ bên trong ('in') các tủ bảo mật."
-  },
-  {
-    "q": "Câu 124 (Unit 10 - I.4): In the middle sections of a UK report there is now a section called .........., which explains the way the company is managed by its board of directors.",
-    "options": ["corporate governance", "corporate govern", "corporate governing", "corporated govern"],
-    "correct": 0,
-    "exp": "'corporate governance' nghĩa là quản trị doanh nghiệp."
-  },
-  {
-    "q": "Câu 125 (Unit 10 - I.5): By encouraging innovative promotional ideas, the company hopes to gain a .......... market share than it had previously.",
-    "options": ["highly", "high", "higher", "highest"],
-    "correct": 2,
-    "exp": "Có 'than' nên dùng so sánh hơn: 'higher market share' (thị phần cao hơn)."
-  },
-  {
-    "q": "Câu 126 (Unit 10 - I.6): Prior .......... starting the tournament, they shook hands and promised to play fair.",
-    "options": ["to", "than", "as", "before"],
-    "correct": 0,
-    "exp": "Cụm cố định 'prior to + V-ing/N' nghĩa là trước khi."
-  },
-  {
-    "q": "Câu 127 (Unit 10 - I.7): Rev Furniture has high-quality handmade goods and reasonable delivery ..........",
-    "options": ["routines", "trucks", "duties", "fees"],
-    "correct": 3,
-    "exp": "'delivery fees' nghĩa là phí giao hàng."
-  },
-  {
-    "q": "Câu 128 (Unit 10 - I.8): Politicians are said to be the .......... reliable people in the world; nevertheless, there are always some people who seek such a career.",
-    "options": ["less", "least", "more", "worst"],
-    "correct": 1,
-    "exp": "Có mạo từ 'the' và 'in the world' nên dùng so sánh nhất: 'the least reliable'."
-  },
-  {
-    "q": "Câu 129 (Unit 10 - I.9): At the end of the report, you will always find the .......... statements: these contain essential information for investors.",
-    "options": ["financially", "financial", "finance", "financing"],
-    "correct": 1,
-    "exp": "'financial statements' nghĩa là các báo cáo tài chính."
-  },
-  {
-    "q": "Câu 130 (Unit 10 - I.10): There is no .......... of winning any new contracts before January.",
-    "options": ["ledger", "bound", "unlikely", "chance"],
-    "correct": 3,
-    "exp": "'no chance of + V-ing' nghĩa là không có cơ hội làm gì."
-  },
-  {
-    "q": "Câu 131 (Unit 10 - II.1.1): [Kelly's Curtains] Unfortunately, we do not have (1).......... of the fabric you wanted.",
-    "options": ["plenty", "enough", "many", "need"],
-    "correct": 1,
-    "exp": "'enough of the fabric' nghĩa là đủ lượng vải mà khách cần."
-  },
-  {
-    "q": "Câu 132 (Unit 10 - II.1.2): [Kelly's Curtains] You chose one of our (2).......... designs...",
-    "options": ["less popular", "popular", "most popular", "the popular"],
-    "correct": 0,
-    "exp": "Vì nhà cung cấp ngừng sản xuất do thiếu nhu cầu ('lack of demand'), đây là mẫu kém phổ biến ('less popular')."
-  },
-  {
-    "q": "Câu 133 (Unit 10 - II.1.3): [Kelly's Curtains] ...and the supplier has (3).......... plans to make any more...",
-    "options": ["any", "no", "either", "neither"],
-    "correct": 1,
-    "exp": "'has no plans to...' nghĩa là không có kế hoạch làm thêm."
-  },
-  {
-    "q": "Câu 134 (Unit 10 - II.1.4): [Kelly's Curtains] You can (4).......... a new order for a different fabric if you like.",
-    "options": ["place", "to place", "placing", "placed"],
-    "correct": 0,
-    "exp": "'place a new order' nghĩa là đặt một đơn hàng mới; sau 'can' dùng nguyên mẫu 'place'."
-  },
-  {
-    "q": "Câu 135 (Unit 10 - II.1.5): [Kelly's Curtains] You will find most of them are (5).......... than the one you wanted.",
-    "options": ["cheap", "the cheap", "the cheapest", "cheaper"],
-    "correct": 3,
-    "exp": "Có 'than' nên dùng so sánh hơn 'cheaper' (rẻ hơn)."
-  },
-  {
-    "q": "Câu 136 (Unit 10 - II.2.1): [Memo - Uniform] You (1).......... serve customers in ordinary clothes under any circumstances.",
-    "options": ["might", "will", "may not", "have to"],
-    "correct": 2,
-    "exp": "Không được phục vụ khách bằng quần áo thường trong bất kỳ hoàn cảnh nào ('may not')."
-  },
-  {
-    "q": "Câu 137 (Unit 10 - II.2.2): [Memo - Uniform] We are a (2).......... restaurant...",
-    "options": ["professional", "profession", "professor", "professionally"],
-    "correct": 0,
-    "exp": "Tính từ 'professional' bổ nghĩa cho danh từ 'restaurant'."
-  },
-  {
-    "q": "Câu 138 (Unit 10 - II.2.3): [Memo - Uniform] ...and it is most important that all our staff are (3).......... alike.",
-    "options": ["wearing", "dressed", "clothing", "look"],
-    "correct": 1,
-    "exp": "'dressed alike' nghĩa là ăn mặc giống nhau."
-  },
-  {
-    "q": "Câu 139 (Unit 10 - II.2.4): [Memo - Uniform] ...please ask supply center for (4).......... items.",
-    "options": ["addition", "additional", "added", "additionally"],
-    "correct": 1,
-    "exp": "Tính từ 'additional' (bổ sung/thêm) bổ nghĩa cho 'items'."
-  },
-  {
-    "q": "Câu 140 (Unit 10 - II.2.5): [Memo - Uniform] If you are not wearing a complete, clean uniform, you (5).......... be allowed to work.",
-    "options": ["will", "don't", "won't", "didn't"],
-    "correct": 2,
-    "exp": "Không mặc đồng phục đầy đủ, sạch sẽ thì sẽ không được phép làm việc ('won't be allowed to work')."
-  },
-  {
-    "q": "Câu 141 (Unit 10 - III.1.1): How many years has this symposium been held?",
-    "options": ["twenty-one", "eighteen", "twenty", "twenty five"],
-    "correct": 0,
-    "exp": "Đây là 'XXII Symposium' (lần thứ 22) và lần thứ 21 diễn ra năm ngoái, nên tính đến nay đã tổ chức 21 năm (hoặc kỳ thứ 22)."
-  },
-  {
-    "q": "Câu 142 (Unit 10 - III.1.2): When is the presentation on Portuguese?",
-    "options": ["After lunch", "In the morning", "Before lunch", "During dinner"],
-    "correct": 0,
-    "exp": "Theo lịch trình, 'The grammar of Portuguese' diễn ra lúc 3:00 p.m., sau giờ nghỉ trưa (Lunch break lúc 12:00 p.m.)."
-  },
-  {
-    "q": "Câu 143 (Unit 10 - III.1.3): Where will the conference take place?",
-    "options": ["Spain", "Korea", "United States", "Venezuela"],
-    "correct": 0,
-    "exp": "Hội nghị tổ chức tại University of Grenada, Spain."
-  },
-  {
-    "q": "Câu 144 (Unit 10 - III.1.4): Which of the following is NOT true?",
-    "options": ["Mary Adams and Professor Wells have met before.", "Mary Adams and Professor Wells are good friends.", "Mary Adams and Professor Wells work in the field of education.", "Mary Adams and Professor Wells are interested in language studies."],
-    "correct": 1,
-    "exp": "Mary viết 'I am not sure if you will remember me, but we met at the twenty first symposium last year', không cho thấy họ là bạn thân."
-  },
-  {
-    "q": "Câu 145 (Unit 10 - III.1.5): Why did Mary Adams contact Professor Wells?",
-    "options": ["to offer to help at the conference", "to volunteer to make a presentation", "to invite professor Wells to an elementary school reunions", "to discuss second language acquisition"],
-    "correct": 0,
-    "exp": "Mary viết thư để ngỏ ý hỗ trợ ('offer my assistance') tại hội nghị."
-  },
-  {
-    "q": "Câu 146 (Unit 10 - III.2.6): How much does it cost the KPWD to maintain the city's bike paths each year?",
-    "options": ["$2 million", "$1 million", "$3 million", "$1.5 million"],
-    "correct": 0,
-    "exp": "Bài viết nêu chi phí bảo trì hằng năm của KPWD là '$2 million'."
-  },
-  {
-    "q": "Câu 147 (Unit 10 - III.2.7): Who is the restoration project funded by?",
-    "options": ["the KPWD", "the city council", "local bike enthusiasts", "state grants"],
-    "correct": 0,
-    "exp": "Dự án được tài trợ bởi 'the KPWD' (Kingston Public Works Department)."
-  },
-  {
-    "q": "Câu 148 (Unit 10 - III.2.8): What was last year's profit?",
-    "options": ["$1.5 million", "$2 million", "$1 million", "$3 million"],
-    "correct": 0,
-    "exp": "Bài viết nêu lợi nhuận năm ngoái là '$1.5 million'."
-  },
-  {
-    "q": "Câu 149 (Unit 10 - III.2.9): How many people were involved in the survey by the KPWD?",
-    "options": ["1,500", "1,000", "2,000", "500"],
-    "correct": 0,
-    "exp": "Khảo sát được thực hiện với '1,500 local bike enthusiasts'."
-  },
-  {
-    "q": "Câu 150 (Unit 10 - III.2.10): Who approved the KPWD restoration project?",
-    "options": ["the city council", "the mayor", "the KPWD director", "local residents"],
-    "correct": 0,
-    "exp": "Hội đồng thành phố ('the city council') đã phê duyệt dự án."
-  },
-  {
-    "q": "Câu 151 (Unit 11 - I.1): To request goods, companies use a .......... order-an internal document that specifies required items and is approved by an authorized person.",
-    "options": ["deal", "purchase", "trade", "record"],
-    "correct": 1,
-    "exp": "'purchase order' nghĩa là đơn đặt mua hàng."
-  },
-  {
-    "q": "Câu 152 (Unit 11 - I.2): People working in a company's .......... often deal with various billing documents such as sales invoices and delivery notes.",
-    "options": ["purchasing department", "marketing department", "accounts department", "IT department"],
-    "correct": 2,
-    "exp": "Phòng kế toán ('accounts department') xử lý hóa đơn bán hàng và phiếu giao hàng."
-  },
-  {
-    "q": "Câu 153 (Unit 11 - I.3): To buy goods for a company is to .......... them.",
-    "options": ["settle", "issue", "inspect", "purchase"],
-    "correct": 3,
-    "exp": "'purchase' là từ trang trọng đồng nghĩa với 'buy' (mua)."
-  },
-  {
-    "q": "Câu 154 (Unit 11 - I.4): .......... prepare the financial accounts of a company.",
-    "options": ["purchasing ledger", "sales ledger", "accountants", "auditors"],
-    "correct": 2,
-    "exp": "Kế toán viên ('accountants') là người lập báo cáo/tài khoản tài chính của công ty."
-  },
-  {
-    "q": "Câu 155 (Unit 11 - I.5): Darablatt Ltd .......... its earnings figures at its board meeting next Tuesday.",
-    "options": ["being released", "was releasing", "will release", "released"],
-    "correct": 2,
-    "exp": "Sự việc diễn ra vào thứ Ba tuần tới ('next Tuesday') nên dùng 'will release'."
-  },
-  {
-    "q": "Câu 156 (Unit 11 - I.6): The office manager hoped to .......... the changes to the dress code policy at the meeting.",
-    "options": ["clarifies", "clarified", "clarifying", "clarify"],
-    "correct": 3,
-    "exp": "Sau 'hoped to' dùng động từ nguyên mẫu 'clarify' (làm rõ)."
-  },
-  {
-    "q": "Câu 157 (Unit 11 - I.7): John continued to tell lies, though his father had told him .......... do so.",
-    "options": ["to not", "to never", "not to", "no to"],
-    "correct": 2,
-    "exp": "Cấu trúc phủ định 'tell somebody not to do something'."
-  },
-  {
-    "q": "Câu 158 (Unit 11 - I.8): The accountants must make sure that the company reports its results according to the .......... accounting standards created by the accounting profession.",
-    "options": ["official", "efficient", "affordable", "useful"],
-    "correct": 0,
-    "exp": "'official accounting standards' nghĩa là các chuẩn mực kế toán chính thức."
-  },
-  {
-    "q": "Câu 159 (Unit 11 - I.9): The engineers on the research team have been .......... getting into disagreements.",
-    "options": ["frequently", "frequented", "frequency", "frequent"],
-    "correct": 0,
-    "exp": "Trạng từ 'frequently' (thường xuyên) bổ nghĩa cho 'getting into disagreements'."
-  },
-  {
-    "q": "Câu 160 (Unit 11 - I.10): The sales director believes that an eight percent increase in sales next quarter is a/an .......... goal.",
-    "options": ["achieve", "achievable", "achievement", "achieving"],
-    "correct": 1,
-    "exp": "Tính từ 'achievable' (có thể đạt được) bổ nghĩa cho danh từ 'goal'."
-  },
-  {
-    "q": "Câu 161 (Unit 11 - II.1.1): [Fax - Max Debeni] The books that you (1).......... are ready for collection.",
-    "options": ["ordered", "ordering", "order", "to order"],
-    "correct": 0,
-    "exp": "Hành động đặt sách đã xảy ra trong quá khứ nên dùng 'ordered'."
-  },
-  {
-    "q": "Câu 162 (Unit 11 - II.1.2): [Fax - Max Debeni] They have been (2).......... and there are no printing errors this time.",
-    "options": ["inspected", "checked", "tested", "investigated"],
-    "correct": 1,
-    "exp": "Sách đã được kiểm tra ('checked') và không còn lỗi in ấn."
-  },
-  {
-    "q": "Câu 163 (Unit 11 - II.1.3): [Fax - Max Debeni] Molly sends you her (3).......... about the first print run.",
-    "options": ["error", "apology", "claim", "mistake"],
-    "correct": 1,
-    "exp": "'sends you her apology' nghĩa là gửi lời xin lỗi tới bạn."
-  },
-  {
-    "q": "Câu 164 (Unit 11 - II.1.4): [Fax - Max Debeni] She should have checked the (4).......... over, but she did not.",
-    "options": ["original", "report", "real", "authenticity"],
-    "correct": 0,
-    "exp": "Kiểm tra lại bản gốc/bản thiết kế ban đầu ('the original')."
-  },
-  {
-    "q": "Câu 165 (Unit 11 - II.1.5): [Fax - Max Debeni] We are very (5).......... about our error...",
-    "options": ["embarrass", "embarrasses", "embarrassing", "embarrassed"],
-    "correct": 3,
-    "exp": "Chỉ cảm xúc của người nói/công ty: 'very embarrassed about our error' (rất ngại/xấu hổ về sai sót)."
-  },
-  {
-    "q": "Câu 166 (Unit 11 - II.2.1): [Product Proposals] We are once again looking for a new and (1).......... toy to produce for the holiday market.",
-    "options": ["typical", "mutual", "boring", "exciting"],
-    "correct": 3,
-    "exp": "Đồ chơi mới và thú vị/hấp dẫn ('exciting') cho mùa lễ hội."
-  },
-  {
-    "q": "Câu 167 (Unit 11 - II.2.2): [Product Proposals] This year, at last, we are holding a company (2).......... to try to find the best idea.",
-    "options": ["contest", "fund", "rent", "bill"],
-    "correct": 0,
-    "exp": "'company contest' nghĩa là cuộc thi nội bộ công ty."
-  },
-  {
-    "q": "Câu 168 (Unit 11 - II.2.3): [Product Proposals] ...please (3).......... your idea.",
-    "options": ["submit", "charge", "lend", "negotiate"],
-    "correct": 0,
-    "exp": "'submit your idea' nghĩa là nộp/gửi ý tưởng."
-  },
-  {
-    "q": "Câu 169 (Unit 11 - II.2.4): [Product Proposals] Prizes will be awarded to two (4).......... whose ideas are chosen.",
-    "options": ["shareholders", "employees", "authorities", "directors"],
-    "correct": 1,
-    "exp": "Cuộc thi nội bộ công ty dành cho nhân viên ('employees')."
-  },
-  {
-    "q": "Câu 170 (Unit 11 - II.2.5): [Product Proposals] So get (5).......... and give us your ideas!",
-    "options": ["thought", "thinks", "thinking", "thoughts"],
-    "correct": 2,
-    "exp": "'get thinking' nghĩa là hãy bắt tay suy nghĩ ý tưởng."
-  },
-  {
-    "q": "Câu 171 (Unit 11 - III.1.1): What time will the show begin?",
-    "options": ["3:00 p.m", "8:00 a.m", "4:00 p.m", "9:00 a.m"],
-    "correct": 3,
-    "exp": "Tờ thông báo ghi giờ mở cửa ('Hours') từ 9:00 a.m. đến 4:00 p.m."
-  },
-  {
-    "q": "Câu 172 (Unit 11 - III.1.2): Who will be signing a new book?",
-    "options": ["Many artists", "Janela Hampton", "Amanda Wallace", "Local artists"],
-    "correct": 1,
-    "exp": "Họa sĩ khách mời Janela Hampton sẽ ký tặng sách mới của cô ấy."
-  },
-  {
-    "q": "Câu 173 (Unit 11 - III.1.3): Which area influenced Janela Hampton's work?",
-    "options": ["North America", "Middle America", "Central America", "Central United States"],
-    "correct": 2,
-    "exp": "Bài viết nêu tác phẩm mới của cô lấy cảm hứng từ chuyến đi ở Trung và Nam Mỹ ('Central and South America')."
-  },
-  {
-    "q": "Câu 174 (Unit 11 - III.1.4): Which of the following does Amanda Wallace probably NOT produce?",
-    "options": ["Watercolor paintings", "Bowls", "Plates", "Dishes"],
-    "correct": 0,
-    "exp": "Amanda làm đồ gốm đất sét vẽ tay ('hand-painted clay pottery'), không phải tranh màu nước."
-  },
-  {
-    "q": "Câu 175 (Unit 11 - III.1.5): Why does Amanda Wallace think stands at the show are free?",
-    "options": ["They are not very popular", "They are free last year", "There is no price in the advertisement.", "She is an artist"],
-    "correct": 2,
-    "exp": "Cô ấy viết: 'There is no price on the posters, so I was wondering if it was free.'"
-  },
-  {
-    "q": "Câu 176 (Unit 11 - III.2.1): How long has Sally Day been working in the Foothills Community College canteen?",
-    "options": ["Nearly 2 months", "Three months", "One year", "Two weeks"],
-    "correct": 0,
-    "exp": "Cô ấy làm từ giữa tháng 6 và viết thư ngày 3/8 -> gần 2 tháng ('Nearly 2 months')."
-  },
-  {
-    "q": "Câu 177 (Unit 11 - III.2.2): What do applicants need to obtain from the department secretary?",
-    "options": ["A class request", "A grade report", "A parking pass", "A payment receipt"],
-    "correct": 0,
-    "exp": "Bước 1 ghi: 'Obtain a class request from the department secretary.'"
-  },
-  {
-    "q": "Câu 178 (Unit 11 - III.2.3): According to the third step, who must applicants show their selections to?",
-    "options": ["Their supervisor", "The dean", "The admissions officer", "The registrar"],
-    "correct": 0,
-    "exp": "Bước 3 ghi trình lựa chọn cho người giám sát ('their supervisor')."
-  },
-  {
-    "q": "Câu 179 (Unit 11 - III.2.4): What must applicants receive from their supervisors?",
-    "options": ["Their signature", "A written test", "A travel allowance", "An ID card"],
-    "correct": 0,
-    "exp": "Ứng viên cần lấy chữ ký ('Their signature') của người giám sát."
-  },
-  {
-    "q": "Câu 180 (Unit 11 - III.2.5): How can a person register for classes?",
-    "options": ["Online", "By mail", "In person", "By phone"],
-    "correct": 0,
-    "exp": "Bước 4 ghi đăng ký trực tuyến ('Register for your classes online')."
-  },
-  {
-    "q": "Câu 181 (Unit 12 - I.1): Driving a car, travelling on holiday, or renting a flat requires taking out a/an .......... to protect against losses or accidents.",
-    "options": ["damage", "claim", "cover", "insurance policy"],
-    "correct": 3,
-    "exp": "'take out an insurance policy' nghĩa là mua hợp đồng bảo hiểm."
-  },
-  {
-    "q": "Câu 182 (Unit 12 - I.2): By choosing only the .......... you actually need, you can often pay a lower premium each year.",
-    "options": ["coverage", "brand", "package", "deal"],
-    "correct": 0,
-    "exp": "'coverage' nghĩa là phạm vi/mức bảo hiểm."
-  },
-  {
-    "q": "Câu 183 (Unit 12 - I.3): It's important to read the insurance policy carefully because many companies impose .......... which do not pay for some risks.",
-    "options": ["inclusions", "exclusions", "bonus", "besides"],
-    "correct": 1,
-    "exp": "'exclusions' nghĩa là các điều khoản loại trừ không chi trả cho một số rủi ro."
-  },
-  {
-    "q": "Câu 184 (Unit 12 - I.4): A quarterly survey .......... by Car Trade magazine shows that customers prefer fuel efficiency over size or price...",
-    "options": ["performs", "to perform", "performed", "had performed"],
-    "correct": 2,
-    "exp": "Quá khứ phân từ 'performed' rút gọn mệnh đề quan hệ bị động ('survey performed by...')."
-  },
-  {
-    "q": "Câu 185 (Unit 12 - I.5): The insurance company may send out a loss adjustor .......... the value of the damage or losses you have suffered.",
-    "options": ["to assess", "assessment", "assessed", "has assessed"],
-    "correct": 0,
-    "exp": "'to assess' chỉ mục đích cử giám định viên tổn thất để đánh giá giá trị thiệt hại."
-  },
-  {
-    "q": "Câu 186 (Unit 12 - I.6): The insurance company can require you to pay an excess before they pay you ..........",
-    "options": ["compensation", "compensate", "compensating", "compensated"],
-    "correct": 0,
-    "exp": "Danh từ 'compensation' nghĩa là tiền bồi thường."
-  },
-  {
-    "q": "Câu 187 (Unit 12 - I.7): The biggest cause of .......... in small businesses is the failure of companies to manage their cash flow and credit operations.",
-    "options": ["bankrupt", "bankrupting", "bankrupted", "bankruptcy"],
-    "correct": 3,
-    "exp": "Sau giới từ 'of' dùng danh từ 'bankruptcy' (sự phá sản)."
-  },
-  {
-    "q": "Câu 188 (Unit 12 - I.8): The first topic in the safety training covered .......... it is necessary to contact emergency medical personnel.",
-    "options": ["when", "who", "what", "which"],
-    "correct": 0,
-    "exp": "'when' chỉ thời điểm cần liên hệ nhân viên y tế khẩn cấp."
-  },
-  {
-    "q": "Câu 189 (Unit 12 - I.9): Funds raised by the local preservation society have helped .......... the historic Jasenville train station.",
-    "options": ["restored", "to restore", "restoring", "is restored"],
-    "correct": 1,
-    "exp": "'help + to V/V' (to restore)."
-  },
-  {
-    "q": "Câu 190 (Unit 12 - I.10): While abroad, he used to travel with an .......... who was well known for his excellent language skills.",
-    "options": ["interpreted", "interpretation", "interpreting", "interpreter"],
-    "correct": 3,
-    "exp": "Sau 'an' và chỉ người có kỹ năng ngôn ngữ là 'interpreter' (phiên dịch viên)."
-  },
-  {
-    "q": "Câu 191 (Unit 12 - II.1.1): [PC Land Subscription] My subscription expires every January, (1).......... my subscription fees are automatically taken from my bank account...",
-    "options": ["because", "since", "also", "and"],
-    "correct": 3,
-    "exp": "Liên từ 'and' nối hai mệnh đề bổ sung thông tin."
-  },
-  {
-    "q": "Câu 192 (Unit 12 - II.1.2): [PC Land Subscription] This is a method I chose (2).......... it is very convenient...",
-    "options": ["but", "however", "since", "although"],
-    "correct": 2,
-    "exp": "'since' ở đây nghĩa là 'vì/bởi vì' (chỉ lý do tiện lợi)."
-  },
-  {
-    "q": "Câu 193 (Unit 12 - II.1.3): [PC Land Subscription] Unfortunately, I have not received a single issue of PC Land (3).......... this year.",
-    "options": ["so far", "until", "to", "in"],
-    "correct": 0,
-    "exp": "'so far' nghĩa là cho đến nay (dùng với thì hiện tại hoàn thành 'have not received')."
-  },
-  {
-    "q": "Câu 194 (Unit 12 - II.1.4): [PC Land Subscription] ...they said I (4).......... receive my January issue with my February issue.",
-    "options": ["can", "should", "will", "would"],
-    "correct": 3,
-    "exp": "Tường thuật quá khứ ('they said'), 'will' chuyển thành 'would'."
-  },
-  {
-    "q": "Câu 195 (Unit 12 - II.1.5): [PC Land Subscription] (5).........., I have received nothing, and it is almost the end of March.",
-    "options": ["Despite", "Although", "However", "And"],
-    "correct": 2,
-    "exp": "'However,' đứng đầu câu chỉ sự tương phản với lời hứa trước đó."
-  },
-  {
-    "q": "Câu 196 (Unit 12 - II.2.1): [Videoconferences] Recently, many of our clients have been (1).......... about the possibility of videoconferencing.",
-    "options": ["offering", "asking", "needing", "complaining"],
-    "correct": 1,
-    "exp": "'asking about...' nghĩa là hỏi thăm/tìm hiểu về khả năng tổ chức hội nghị truyền hình."
-  },
-  {
-    "q": "Câu 197 (Unit 12 - II.2.2): [Videoconferences] This is not a service that our hotel currently (2)..........",
-    "options": ["offers", "requires", "meets", "gets"],
-    "correct": 0,
-    "exp": "Khách sạn hiện chưa cung cấp ('offers') dịch vụ này."
-  },
-  {
-    "q": "Câu 198 (Unit 12 - II.2.3): [Videoconferences] ...contacting you to find more about videoconferencing and the (3).......... involved.",
-    "options": ["fee", "money", "profit", "cost"],
-    "correct": 3,
-    "exp": "Câu sau hỏi 'how much would it cost on average', nên chỗ trống là 'cost' (chi phí)."
-  },
-  {
-    "q": "Câu 199 (Unit 12 - II.2.4): [Videoconferences] ...and what kind of (4).......... would we need to invest in?",
-    "options": ["equipment", "furniture", "infrastructure", "machinery"],
-    "correct": 0,
-    "exp": "Đầu tư thiết bị ('equipment') cho hệ thống hội nghị truyền hình."
-  },
-  {
-    "q": "Câu 200 (Unit 12 - II.2.5): [Videoconferences] Also, what kind of technical (5).......... do you provide?",
-    "options": ["supply", "hand", "possibility", "support"],
-    "correct": 3,
-    "exp": "'technical support' nghĩa là hỗ trợ kỹ thuật."
-  },
-  {
-    "q": "Câu 201 (Unit 12 - III.1.1): What is mentioned about Flare?",
-    "options": ["Individual cooks are present at each table.", "Reservations are accepted only over the phone.", "Meals are served buffet style.", "Each dish comes with a recommended wine list."],
-    "correct": 0,
-    "exp": "Bài viết nêu món ăn được chế biến ngay tại bàn ('prepared tableside') với đầu bếp phục vụ riêng."
-  },
-  {
-    "q": "Câu 202 (Unit 12 - III.1.2): What is NOT TRUE about seafood served in Flare?",
-    "options": ["They are all alive", "They are supplied every day to the restaurant", "They are very fresh", "They are from Angus"],
-    "correct": 3,
-    "exp": "Angus là giống bò ('grass-fed Angus beef'), không phải hải sản."
-  },
-  {
-    "q": "Câu 203 (Unit 12 - III.1.3): What service does Flare NOT offer?",
-    "options": ["Comfortable seating", "Birthday parties", "Professional photography", "Anniversary celebrations"],
-    "correct": 2,
-    "exp": "Nhà hàng có ghế ngồi êm ái và nhận tổ chức các dịp đặc biệt, không nhắc đến dịch vụ chụp ảnh chuyên nghiệp."
-  },
-  {
-    "q": "Câu 204 (Unit 12 - III.1.4): Alcohol is served",
-    "options": ["in the breaks between courses", "as a dessert", "to complement the meals", "at any time as required"],
-    "correct": 2,
-    "exp": "Đồ uống có cồn được gợi ý để hợp/tôn thêm hương vị bữa ăn ('complement your meal')."
-  },
-  {
-    "q": "Câu 205 (Unit 12 - III.1.5): In which of the positions marked [1], [2], [3], and [4] does the following sentence best belong? \"Reservations are required for all dinners, and a dress code is strictly enforced.\"",
-    "options": ["[1]", "[2]", "[3]", "[4]"],
-    "correct": 3,
-    "exp": "Vị trí [4] là phần thông tin liên hệ và đặt chỗ ('make a reservation'), phù hợp với câu yêu cầu đặt chỗ trước."
-  },
-  {
-    "q": "Câu 206 (Unit 12 - III.2.6): What is purpose of the new regulations?",
-    "options": ["help alleviate congestion", "increase parking fees", "ban evening traffic", "close downtown shops"],
-    "correct": 0,
-    "exp": "Quy định mới nhằm giúp giảm ùn tắc ('help alleviate congestion')."
-  },
-  {
-    "q": "Câu 207 (Unit 12 - III.2.7): What do people coming to the downtown avoid when driving around?",
-    "options": ["paid parking areas", "city offices", "theaters", "restaurants"],
-    "correct": 0,
-    "exp": "Họ thích tránh các khu vực đỗ xe có thu phí ('avoid paid parking areas')."
-  },
-  {
-    "q": "Câu 208 (Unit 12 - III.2.8): When don't people currently have to pay for parking?",
-    "options": ["at night", "in the morning", "in the afternoon", "all day"],
-    "correct": 0,
-    "exp": "Hiện tại thu phí từ 7 A.M. đến 7 P.M., ban đêm ('at night') không mất phí."
-  },
-  {
-    "q": "Câu 209 (Unit 12 - III.2.9): What time do people in other cities have to pay for parking?",
-    "options": ["24 hours a day", "7 A.M. to 7 P.M.", "only in the evening", "on weekends only"],
-    "correct": 0,
-    "exp": "Các thành phố khác yêu cầu trả phí '24 hours a day'."
-  },
-  {
-    "q": "Câu 210 (Unit 12 - III.2.10): How many methods of payment are accepted now?",
-    "options": ["three", "two", "four", "one"],
-    "correct": 0,
-    "exp": "Máy đỗ xe chấp nhận 3 hình thức: tiền xu (coins), thẻ tín dụng (credit cards) và thẻ đỗ xe Queenstown (Queenstown parking cards)."
-  },
-  {
-    "q": "Câu 211 (Review 2 - I.1): With this information they can decide if the company wants to .......... the risk and what level of premiums to charge for providing insurance cover.",
-    "options": ["take on", "take off", "take over", "take for"],
-    "correct": 0,
-    "exp": "'take on the risk' nghĩa là nhận/chấp nhận rủi ro."
-  },
-  {
-    "q": "Câu 212 (Review 2 - I.2): Our skilled tailors are happy to design a custom-made suit that fits your style and budget ..........",
-    "options": ["perfect", "perfects", "perfectly", "perfection"],
-    "correct": 2,
-    "exp": "Trạng từ 'perfectly' bổ nghĩa cho động từ 'fits' (vừa vặn hoàn hảo)."
-  },
-  {
-    "q": "Câu 213 (Review 2 - I.3): All the trucks on the lot are .......... at 35 percent off to make room for the new models.",
-    "options": ["sell", "to sell", "selling", "being sold"],
-    "correct": 3,
-    "exp": "Dạng tiếp diễn bị động 'are being sold' (đang được bán với mức giảm 35%)."
-  },
-  {
-    "q": "Câu 214 (Review 2 - I.4): If they had followed the safety guidelines, they .......... a big fine.",
-    "options": ["wouldn't receive", "didn't receive", "wouldn't have received", "weren't going to receive"],
-    "correct": 2,
-    "exp": "Câu điều kiện loại 3 ('If they had followed...'), mệnh đề chính dùng 'wouldn't have + V-ed/PII'."
-  },
-  {
-    "q": "Câu 215 (Review 2 - I.5): A/An .......... is issued after goods are inspected for damage or wrong delivery.",
-    "options": ["Delivery note", "Cash receipt", "Sales invoice", "Goods received note"],
-    "correct": 3,
-    "exp": "Biên bản nhận hàng ('Goods received note') được lập sau khi kiểm tra hàng hóa có hư hỏng hay giao nhầm không."
-  },
-  {
-    "q": "Câu 216 (Review 2 - I.6): Maihama vehicles include an extended .......... to cover engine repairs.",
-    "options": ["warranty", "record", "operation", "budget"],
-    "correct": 0,
-    "exp": "'extended warranty' nghĩa là chế độ bảo hành mở rộng."
-  },
-  {
-    "q": "Câu 217 (Review 2 - I.7): By law, all public companies have to publish an annual report every year, and to send a copy to all ..........",
-    "options": ["shareholders", "reporters", "stockbrokers", "creditors"],
-    "correct": 0,
-    "exp": "Gửi bản sao báo cáo thường niên cho tất cả cổ đông ('shareholders')."
-  },
-  {
-    "q": "Câu 218 (Review 2 - I.8): To see how the company is performing (the profit or loss it is making), you should turn to the .......... and look at the operating profit.",
-    "options": ["income statement", "cash flow statement", "balance sheet", "profit statement"],
-    "correct": 0,
-    "exp": "Báo cáo kết quả hoạt động kinh doanh ('income statement') thể hiện lãi/lỗ và lợi nhuận hoạt động."
-  },
-  {
-    "q": "Câu 219 (Review 2 - I.9): Stock shows the value of raw materials and components .......... by the company.",
-    "options": ["own", "owned", "owning", "have owned"],
-    "correct": 1,
-    "exp": "'owned by the company' (được sở hữu bởi công ty)."
-  },
-  {
-    "q": "Câu 220 (Review 2 - I.10): The company handbook outlines the high .......... that employees are expected to meet every day.",
-    "options": ["experts", "accounts", "recommendations", "standards"],
-    "correct": 3,
-    "exp": "'high standards' nghĩa là các tiêu chuẩn cao mà nhân viên cần đáp ứng."
-  },
-  {
-    "q": "Câu 221 (Review 2 - II.1.1): [Ricon Camera] I am happy to tell you that your camera is still (1).......... warranty and will be replaced free of charge.",
-    "options": ["behind", "for", "under", "with"],
-    "correct": 2,
-    "exp": "'under warranty' nghĩa là còn trong thời hạn bảo hành."
-  },
-  {
-    "q": "Câu 222 (Review 2 - II.1.2): [Ricon Camera] I have enclosed an (2).......... form and a shipping label.",
-    "options": ["change", "give-out", "place", "exchange"],
-    "correct": 3,
-    "exp": "'exchange form' nghĩa là phiếu đổi hàng."
-  },
-  {
-    "q": "Câu 223 (Review 2 - II.1.3): [Ricon Camera] Please fill out the form carefully and (3).......... the problems you experienced in detail.",
-    "options": ["inform", "note", "perceive", "send"],
-    "correct": 1,
-    "exp": "'note the problems in detail' nghĩa là ghi chú chi tiết các vấn đề gặp phải."
-  },
-  {
-    "q": "Câu 224 (Review 2 - II.1.4): [Ricon Camera] ...please allow 5-7 business days after the (4).......... of your camera for processing.",
-    "options": ["receiving", "receives", "receiver", "receipt"],
-    "correct": 3,
-    "exp": "'the receipt of your camera' nghĩa là việc nhận lại máy ảnh."
-  },
-  {
-    "q": "Câu 225 (Review 2 - II.1.5): [Ricon Camera] I apologize for the (5).......... you experienced...",
-    "options": ["convenience", "inconvenience", "convince", "convincing"],
-    "correct": 1,
-    "exp": "Xin lỗi vì sự bất tiện ('inconvenience') mà khách gặp phải."
-  },
-  {
-    "q": "Câu 226 (Review 2 - II.2.1): [Global Artists] The opening reception will be (1).......... at the town hall in Accra, Ghana...",
-    "options": ["held", "holds", "helded", "holded"],
-    "correct": 0,
-    "exp": "Bị động 'will be held' (sẽ được tổ chức)."
-  },
-  {
-    "q": "Câu 227 (Review 2 - II.2.2): [Global Artists] Several internationally (2).......... artists... are participating.",
-    "options": ["known", "knowing", "know", "knew"],
-    "correct": 0,
-    "exp": "'internationally known artists' nghĩa là các nghệ sĩ nổi tiếng quốc tế."
-  },
-  {
-    "q": "Câu 228 (Review 2 - II.2.3): [Global Artists] The event will include a silent auction (3).......... will end a week later.",
-    "options": ["where", "whose", "whom", "that"],
-    "correct": 3,
-    "exp": "Đại từ quan hệ 'that' thay thế cho 'a silent auction' làm chủ ngữ của mệnh đề sau."
-  },
-  {
-    "q": "Câu 229 (Review 2 - II.2.4): [Global Artists] During the evening, local musicians will (4).......... entertainment.",
-    "options": ["participate", "renovate", "provide", "update"],
-    "correct": 2,
-    "exp": "'provide entertainment' nghĩa là biểu diễn/mang đến tiết mục giải trí."
-  },
-  {
-    "q": "Câu 230 (Review 2 - II.2.5): [Global Artists] ...meeting and greeting with several of the (5).......... artists.",
-    "options": ["featuring", "featured", "features", "feature"],
-    "correct": 1,
-    "exp": "'featured artists' nghĩa là các nghệ sĩ tiêu biểu/được giới thiệu chính của sự kiện."
-  },
-  {
-    "q": "Câu 231 (Review 2 - III.1.1): What kind of business does Work4Freedom promote?",
-    "options": ["Trade", "Life insurance", "Home-based", "Marketing research"],
-    "correct": 2,
-    "exp": "Quảng cáo nhắc đến việc bắt đầu công việc kinh doanh tại nhà ('home-based business')."
-  },
-  {
-    "q": "Câu 232 (Review 2 - III.1.2): According to the letter, how many ways are there to make money with Work4Freedom?",
-    "options": ["Unlimited", "Three", "Four", "Forty-five"],
-    "correct": 0,
-    "exp": "Quảng cáo nêu 'The possibilities are endless' (không giới hạn)."
-  },
-  {
-    "q": "Câu 233 (Review 2 - III.1.3): What is one advantage of working at home?",
-    "options": ["Stuffing envelopes", "Spending extra time with the family", "Making tools", "Creating handicrafts"],
-    "correct": 1,
-    "exp": "Đoạn đầu nêu làm việc tại nhà giúp dành nhiều thời gian hơn cho gia đình ('spend more time in their families')."
-  },
-  {
-    "q": "Câu 234 (Review 2 - III.1.4): What does Charlene Smith currently do?",
-    "options": ["She builds houses", "She makes financial commitments", "She takes care of her home and family", "She works for Bourneville"],
-    "correct": 2,
-    "exp": "Trong thư, Charlene cho biết cô chăm lo nhà cửa và gia đình."
-  },
-  {
-    "q": "Câu 235 (Review 2 - III.1.5): Why is Charlene Smith interested in home-based work?",
-    "options": ["She wants to stuff envelopes", "She doesn't want to see her family", "She wants to have money for luxuries", "She wants to work for Bourneville Echo"],
-    "correct": 2,
-    "exp": "Cô muốn kiếm thêm tiền để đi nghỉ mát và mua những món đặc biệt/xa xỉ cho gia đình."
-  },
-  {
-    "q": "Câu 236 (Review 2 - III.2.6): After the vote, how many contestants can come back to the show?",
-    "options": ["two", "six", "one", "three"],
-    "correct": 0,
-    "exp": "Thông báo nêu 'two of those contestants will be given the opportunity to return to the show'."
-  },
-  {
-    "q": "Câu 237 (Review 2 - III.2.7): How many ways are there to vote?",
-    "options": ["two", "one", "three", "four"],
-    "correct": 0,
-    "exp": "Có 2 cách bình chọn: gọi số hiển thị trên màn hình TV hoặc gửi email qua trang web."
-  },
-  {
-    "q": "Câu 238 (Review 2 - III.2.8): Who are Mandy Green and Tyson Bailey?",
-    "options": ["contestants on Wannabe", "judges on Wannabe", "TV hosts", "record producers"],
-    "correct": 0,
-    "exp": "Sidney James bình chọn cho Mandy Green và Tyson Bailey — những thí sinh từng bị loại khỏi chương trình."
-  },
-  {
-    "q": "Câu 239 (Review 2 - III.2.9): Who is Sidney James?",
-    "options": ["a fan of Wannabe", "a judge on Wannabe", "the show producer", "a contestant"],
-    "correct": 0,
-    "exp": "Sidney viết 'I love Wannabe and am a big fan.'"
-  },
-  {
-    "q": "Câu 240 (Review 2 - III.2.10): In Mr Jame's opinion, what would improve Wannabe?",
-    "options": ["replacing Samuel Jones and Alison Evans", "adding more contestants", "shortening the show", "changing the voting fee"],
-    "correct": 0,
-    "exp": "Ông mong mùa 2 không dùng Samuel Jones và Alison Evans làm giám khảo vì chương trình sẽ hay hơn nếu không có họ."
-  }
-];
-
-        let examConfig = {
-            numQuestions: 40,
-            totalExamTimeMinutes: 45
-        };
-
-        let quizBank = [];
-        let currentQuestionIndex = 0;
-        let score = 0;
-        let totalExamTimer = null;
-        let totalExamSecondsLeft = 2700;
-        let errorList = [];
-        let currentShuffledOptions = [];
-        let correctOptionIndex = 0;
-
-        window.onload = () => {
-            document.getElementById('bankBadge').innerText = `${questionBank.length} câu`;
-            checkSavedProgress();
-        };
-
-        function saveExamProgress() {
-            const progressData = {
-                quizBank: quizBank,
-                currentQuestionIndex: currentQuestionIndex,
-                score: score,
-                errorList: errorList,
-                totalExamSecondsLeft: totalExamSecondsLeft,
-                examConfig: examConfig,
-                timestamp: Date.now()
-            };
-            localStorage.setItem('QUIZ_ACTIVE_PROGRESS', JSON.stringify(progressData));
-        }
-
-        function clearExamProgress() {
-            localStorage.removeItem('QUIZ_ACTIVE_PROGRESS');
-        }
-
-        function checkSavedProgress() {
-            const saved = localStorage.getItem('QUIZ_ACTIVE_PROGRESS');
-            if (!saved) return;
-
-            try {
-                const data = JSON.parse(saved);
-                if (data && data.quizBank && data.quizBank.length > 0 && data.currentQuestionIndex < data.quizBank.length) {
-                    document.getElementById('resumeQNum').innerText = data.currentQuestionIndex + 1;
-                    document.getElementById('resumeTotal').innerText = data.quizBank.length;
-                    document.getElementById('resumeCorrect').innerText = data.score;
-                    document.getElementById('resumeWrong').innerText = data.errorList ? data.errorList.length : 0;
-                    
-                    const m = Math.floor(data.totalExamSecondsLeft / 60);
-                    const s = data.totalExamSecondsLeft % 60;
-                    document.getElementById('resumeTimeLeft').innerText = `${m < 10 ? '0' + m : m}:${s < 10 ? '0' + s : s}`;
-
-                    document.getElementById('resumeModal').classList.remove('hidden');
-                }
-            } catch (e) {
-                clearExamProgress();
-            }
-        }
-
-        function resumeSavedExam() {
-            const saved = localStorage.getItem('QUIZ_ACTIVE_PROGRESS');
-            if (!saved) return;
-
-            try {
-                const data = JSON.parse(saved);
-                quizBank = data.quizBank;
-                currentQuestionIndex = data.currentQuestionIndex;
-                score = data.score;
-                errorList = data.errorList || [];
-                totalExamSecondsLeft = data.totalExamSecondsLeft;
-                examConfig = data.examConfig || examConfig;
-
-                document.getElementById('resumeModal').classList.add('hidden');
-                document.getElementById('score-count').innerText = score;
-                document.getElementById('wrong-count').innerText = errorList.length;
-
-                document.getElementById('step-config').classList.add('hidden');
-                document.getElementById('step-exam').classList.remove('hidden');
-
-                document.getElementById('result-screen').classList.add('hidden');
-                document.getElementById('quiz-screen').classList.remove('hidden');
-
-                startTotalExamTimerCustom(totalExamSecondsLeft);
-                renderQuestion();
-                showToast("Đã khôi phục bài làm thành công!", "success");
-            } catch (e) {
-                clearExamProgress();
-                showToast("Không thể phục hồi tiến độ cũ", "error");
-            }
-        }
-
-        function discardSavedExam() {
-            clearExamProgress();
-            document.getElementById('resumeModal').classList.add('hidden');
-            showToast("Đã hủy bài làm cũ. Bạn có thể bắt đầu lại!", "info");
-        }
-
-        function startTotalExamTimerCustom(secondsLeft) {
-            if (totalExamTimer) clearInterval(totalExamTimer);
-            totalExamSecondsLeft = secondsLeft;
-            updateTotalTimeDisplay();
-
-            totalExamTimer = setInterval(() => {
-                totalExamSecondsLeft--;
-                updateTotalTimeDisplay();
-                saveExamProgress();
-
-                if (totalExamSecondsLeft <= 0) {
-                    clearInterval(totalExamTimer);
-                    showToast("Đã hết thời gian làm bài thi!", "warning");
-                    showFinalResult();
-                }
-            }, 1000);
-        }
-
-        function goToExamConfig() {
-            if (totalExamTimer) clearInterval(totalExamTimer);
-            document.getElementById('step-exam').classList.add('hidden');
-            document.getElementById('step-config').classList.remove('hidden');
-        }
-
-        function validateAndStartExam() {
-            clearExamProgress();
-            const numQRadio = document.querySelector('input[name="numExamQuestions"]:checked');
-            const totalTimeRadio = document.querySelector('input[name="totalExamTime"]:checked');
-
-            if (!numQRadio || !totalTimeRadio) {
-                showToast("Vui lòng chọn đầy đủ các thông số bắt buộc (*)", "warning");
-                return;
-            }
-
-            examConfig.totalExamTimeMinutes = parseInt(totalTimeRadio.value);
-
-            if (numQRadio.value === 'ALL') {
-                examConfig.numQuestions = questionBank.length;
-            } else {
-                examConfig.numQuestions = parseInt(numQRadio.value);
-            }
-
-            let shuffledBank = [...questionBank].sort(() => Math.random() - 0.5);
-            quizBank = shuffledBank.slice(0, Math.min(examConfig.numQuestions, shuffledBank.length));
-
-            currentQuestionIndex = 0;
-            score = 0;
-            errorList = [];
-            document.getElementById('score-count').innerText = "0";
-            document.getElementById('wrong-count').innerText = "0";
-
-            document.getElementById('step-config').classList.add('hidden');
-            document.getElementById('step-exam').classList.remove('hidden');
-
-            document.getElementById('result-screen').classList.add('hidden');
-            document.getElementById('quiz-screen').classList.remove('hidden');
-
-            startTotalExamTimerCustom(examConfig.totalExamTimeMinutes * 60);
-            renderQuestion();
-            saveExamProgress();
-        }
-
-        function updateTotalTimeDisplay() {
-            const m = Math.floor(totalExamSecondsLeft / 60);
-            const s = totalExamSecondsLeft % 60;
-            document.getElementById('total-time-left').innerText = `${m < 10 ? '0' + m : m}:${s < 10 ? '0' + s : s}`;
-        }
-
-        function renderQuestion() {
-            if (currentQuestionIndex >= quizBank.length) {
-                if (totalExamTimer) clearInterval(totalExamTimer);
-                clearExamProgress();
-                return showFinalResult();
-            }
-
-            resetQuestionUI();
-            const currentQ = quizBank[currentQuestionIndex];
-
-            document.getElementById('q-current').innerText = currentQuestionIndex + 1;
-            document.getElementById('q-total').innerText = quizBank.length;
-            document.getElementById('question-text').innerText = currentQ.q;
-
-            const list = document.getElementById('options-list');
-
-            // KIỂM TRA CHẾ ĐỘ GÕ ĐÁP ÁN (TYPING MODE)
-            if (currentQ.type === "typing") {
-                list.innerHTML = `
-                    <div class="space-y-3">
-                        <textarea id="typing-input" rows="3" 
-                            class="w-full p-4 border-2 border-slate-300 rounded-xl focus:border-sky-500 focus:outline-none text-slate-800 text-base font-medium" 
-                            placeholder="Nhập câu trả lời / câu dịch của bạn vào đây (Nhấn Enter để kiểm tra)..."></textarea>
-                        <button id="btn-submit-typing" onclick="checkTypingAnswer()" 
-                            class="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-sm transition-all shadow">
-                            <i class="fa-solid fa-check mr-1"></i> Kiểm Tra Đáp Án
-                        </button>
-                    </div>
-                `;
-                const inputBox = document.getElementById('typing-input');
-                inputBox.focus();
-                inputBox.addEventListener('keydown', function(e) {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        checkTypingAnswer();
-                    }
-                });
-            } else {
-                // CHẾ ĐỘ TRẮC NGHIỆM A, B, C, D MẶC ĐỊNH
-                const originalOptions = currentQ.options;
-                const correctText = originalOptions[currentQ.correct];
-
-                let shuffledIndices = originalOptions.map((_, idx) => idx).sort(() => Math.random() - 0.5);
-                currentShuffledOptions = shuffledIndices.map(idx => originalOptions[idx]);
-                correctOptionIndex = currentShuffledOptions.indexOf(correctText);
-
-                currentShuffledOptions.forEach((txt, idx) => {
-                    const b = document.createElement('button');
-                    b.className = 'option-btn';
-                    b.innerText = `${String.fromCharCode(65 + idx)}. ${txt}`;
-                    b.onclick = () => validateAnswer(idx);
-                    list.appendChild(b);
-                });
-            }
-
-            saveExamProgress();
-        }
-
-        function normalizeText(str) {
-            return str.toLowerCase()
-                      .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"']/g, "")
-                      .replace(/\s+/g, " ")
-                      .trim();
-        }
-
-        function checkTypingAnswer() {
-            const inputEl = document.getElementById('typing-input');
-            const submitBtn = document.getElementById('btn-submit-typing');
-            if (!inputEl || inputEl.disabled) return;
-
-            const userAns = inputEl.value.trim();
-            if (!userAns) {
-                showToast("Bạn chưa nhập câu trả lời!", "warning");
-                return;
-            }
-
-            inputEl.disabled = true;
-            if (submitBtn) submitBtn.classList.add('hidden');
-
-            const qData = quizBank[currentQuestionIndex];
-            const isCorrect = normalizeText(userAns) === normalizeText(qData.answer);
-
-            if (isCorrect) {
-                score++;
-                document.getElementById('score-count').innerText = score;
-                inputEl.classList.add('correct');
-            } else {
-                inputEl.classList.add('wrong');
-                errorList.push(qData);
-                document.getElementById('wrong-count').innerText = errorList.length;
-            }
-
-            document.getElementById('exp-area').innerHTML = `
-                <div class="mb-2 text-emerald-800"><b>Đáp án chuẩn:</b> ${qData.answer}</div>
-                <div><b>Ghi chú / Giải thích:</b> ${qData.exp || 'Không có giải thích chi tiết.'}</div>
-            `;
-            document.getElementById('exp-area').classList.remove('hidden');
-            document.getElementById('btn-next').classList.remove('hidden');
-
-            saveExamProgress();
-        }
-function validateAnswer(userPick) {
-            const qData = quizBank[currentQuestionIndex];
-            const btns = document.querySelectorAll('.option-btn');
-
-            btns.forEach(btn => btn.style.pointerEvents = 'none');
-
-            if (userPick === correctOptionIndex) {
-                score++;
-                document.getElementById('score-count').innerText = score;
-                if (userPick !== -1) btns[userPick].classList.add('correct');
-            } else {
-                if (userPick !== -1) btns[userPick].classList.add('wrong');
-                btns[correctOptionIndex].classList.add('correct');
-                errorList.push(qData);
-                document.getElementById('wrong-count').innerText = errorList.length;
-            }
-
-            document.getElementById('exp-area').innerHTML = `<b>Giải thích:</b> ${qData.exp || 'Không có giải thích chi tiết.'}`;
-            document.getElementById('exp-area').classList.remove('hidden');
-            document.getElementById('btn-next').classList.remove('hidden');
-
-            saveExamProgress();
-        }
-
-        function handleNext() {
-            currentQuestionIndex++;
-            renderQuestion();
-        }
-
-        function resetQuestionUI() {
-            document.getElementById('options-list').innerHTML = '';
-            document.getElementById('exp-area').classList.add('hidden');
-            document.getElementById('btn-next').classList.add('hidden');
-        }
-
-        function showFinalResult() {
-            if (totalExamTimer) clearInterval(totalExamTimer);
-            clearExamProgress();
-
-            document.getElementById('quiz-screen').classList.add('hidden');
-            document.getElementById('result-screen').classList.remove('hidden');
-            document.getElementById('final-stats').innerText = `${score} / ${quizBank.length}`;
-
-            const info = document.getElementById('fail-info');
-            if (errorList.length > 0) {
-                info.innerText = `Bạn còn ${errorList.length} câu chưa đạt. Bạn có thể ôn lại các câu này!`;
-            } else {
-                info.innerText = "Xuất sắc! Bạn đã làm đúng toàn bộ câu hỏi trong lượt này.";
-            }
-        }
-
-        function restartWithErrors() {
-            if (errorList.length === 0) {
-                showToast("Bạn đã làm đúng tất cả các câu!", "success");
-                goToExamConfig();
-                return;
-            }
-            quizBank = [...errorList].sort(() => Math.random() - 0.5);
-            errorList = [];
-            currentQuestionIndex = 0;
-            score = 0;
-            document.getElementById('score-count').innerText = "0";
-            document.getElementById('wrong-count').innerText = "0";
-
-            document.getElementById('result-screen').classList.add('hidden');
-            document.getElementById('quiz-screen').classList.remove('hidden');
-
-            startTotalExamTimerCustom(examConfig.totalExamTimeMinutes * 60);
-            renderQuestion();
-            saveExamProgress();
-        }
-
-        function showToast(msg, type = "info") {
-            const toast = document.getElementById('toast');
-            const toastMsg = document.getElementById('toastMessage');
-            const toastIcon = document.getElementById('toastIcon');
-
-            toastMsg.textContent = msg;
-
-            if (type === "success") {
-                toastIcon.className = "fa-solid fa-circle-check text-emerald-400 text-base";
-            } else if (type === "warning") {
-                toastIcon.className = "fa-solid fa-triangle-exclamation text-amber-400 text-base";
-            } else if (type === "error") {
-                toastIcon.className = "fa-solid fa-circle-xmark text-rose-400 text-base";
-            } else {
-                toastIcon.className = "fa-solid fa-circle-info text-sky-400 text-base";
-            }
-
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            toast.classList.add('translate-y-0', 'opacity-100');
-
-            setTimeout(() => {
-                toast.classList.remove('translate-y-0', 'opacity-100');
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
-        }
-    </script>
+ <!-- NAVIGATION HEADER -->
+ <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+ <div class="flex items-center space-x-3">
+ <div>
+ <h1 class="font-bold text-white text-base sm:text-lg flex items-center gap-2">
+ <i class="fa-solid fa-scale-balanced text-sky-400"></i> Ôn Thi Trắc Nghiệm
+ </h1>
+ <p class="text-xs text-slate-400 hidden sm:block">Ngân hàng câu hỏi</p>
+ </div>
+ </div>
+
+ <div class="flex items-center space-x-2 sm:space-x-3">
+ <button onclick="goToExamConfig()" id="tabBtnConfig" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 text-white flex items-center gap-1.5 transition-all">
+ <i class="fa-solid fa-sliders"></i> <span>Cấu Hình Bài Thi</span> 
+<span id="bankBadge" class="ml-1 bg-emerald-500 text-white px-1.5 py-0.2 rounded-full text-[10px]">0 câu</span>
+ </button>
+ </div>
+ </div>
+ </header>
+
+ <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center items-center">
+
+ <!-- ======================================================================= -->
+ <!-- MÀN HÌNH CHỌN CẤU HÌNH BÀI THI -->
+ <!-- ======================================================================= -->
+ <div id="step-config" class="w-full flex-1 flex justify-center items-center py-4">
+ <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full p-6 sm:p-8">
+ <div class="text-center mb-6 pb-4 border-b border-slate-100">
+ <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+ <i class="fa-solid fa-sliders"></i>
+ </div>
+ <h2 class="text-lg font-bold text-slate-900">Cấu Hình Thông Số Bài Thi Trắc Nghiệm</h2>
+ <p class="text-xs text-slate-500 mt-1">Chọn thông số phù hợp để bắt đầu làm bài.</p>
+ </div>
+
+ <form id="configForm" onsubmit="event.preventDefault(); validateAndStartExam();" class="space-y-6">
+ 
+<!-- 1. Chọn chương ôn -->
+ <div>
+ <label class="block text-xs font-bold text-slate-800 mb-2 flex items-center gap-1">
+ <span>1. Chọn chương ôn</span> <span class="text-rose-500 font-bold">*</span>
+ </label>
+ <div id="unit-selector" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+ <!-- Các nút Unit / Review sẽ được tự động tạo từ questionBank bằng JS -->
+ </div>
+ </div>
+
+ <!-- 2. Chọn số câu hỏi làm bài -->
+ <div>
+ <label class="block text-xs font-bold text-slate-800 mb-2 flex items-center gap-1">
+ <span>2. Chọn số lượng câu hỏi làm bài</span> <span class="text-rose-500 font-bold">*</span>
+ </label>
+ <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+ <label class="radio-card cursor-pointer">
+ <input type="radio" name="numExamQuestions" value="20" class="sr-only">
+ <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
+ <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
+ <span class="text-xs font-bold text-slate-700">20 Câu</span>
+ </div>
+ </label>
+
+ <label class="radio-card cursor-pointer">
+ <input type="radio" name="numExamQuestions" value="40" class="sr-only" checked>
+ <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
+ <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
+ <span class="text-xs font-bold text-slate-700">40 Câu</span>
+ </div>
+ </label>
+
+ <label class="radio-card cursor-pointer">
+ <input type="radio" name="numExamQuestions" value="60" class="sr-only">
+ <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
+ <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
+ <span class="text-xs font-bold text-slate-700">60 Câu</span>
+ </div>
+ </label>
+
+ <label class="radio-card cursor-pointer">
+ <input type="radio" name="numExamQuestions" value="ALL" class="sr-only">
+ <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
+ <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
+ <span class="text-xs font-bold text-slate-700">Toàn Bộ</span>
+ </div>
+ </label>
+ </div>
+ </div>
+
+ <!-- 3. Thời gian làm bài tổng thể -->
+ <div>
+ <label class="block text-xs font-bold text-slate-800 mb-2 flex items-center gap-1">
+ <span>3. Chọn thời gian làm bài tổng thể</span> <span class="text-rose-500 font-bold">*</span>
+ </label>
+ <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+ <label class="radio-card cursor-pointer">
+ <input type="radio" name="totalExamTime" value="15" class="sr-only">
+ <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
+ <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
+ <span class="text-xs font-bold text-slate-700">15 Phút</span>
+ </div>
+ </label>
+
+ <label class="radio-card cursor-pointer">
+ <input type="radio" name="totalExamTime" value="30" class="sr-only">
+ <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
+ <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
+ <span class="text-xs font-bold text-slate-700">30 Phút</span>
+ </div>
+ </label>
+
+ <label class="radio-card cursor-pointer">
+ <input type="radio" name="totalExamTime" value="45" class="sr-only" checked>
+ <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
+ <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
+ <span class="text-xs font-bold text-slate-700">45 Phút</span>
+ </div>
+ </label>
+
+ <label class="radio-card cursor-pointer">
+ <input type="radio" name="totalExamTime" value="60" class="sr-only">
+ <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
+ <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot"></div>
+ <span class="text-xs font-bold text-slate-700">60 Phút</span>
+ </div>
+ </label>
+ </div>
+ </div>
+
+ <!-- Action Buttons -->
+ <div class="pt-4 border-t border-slate-100 flex items-center justify-end">
+ <button type="submit" class="px-8 py-3 bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-700 hover:to-emerald-700 text-white rounded-xl text-xs font-bold shadow-lg transition-all flex items-center gap-2">
+ <i class="fa-solid fa-play"></i> BẮT ĐẦU LÀM BÀI THI
+ </button>
+ </div>
+ </form>
+ </div>
+ </div>
+
+
+ <!-- ======================================================================= -->
+ <!-- MÀN HÌNH LÀM BÀI THI & KẾT QUẢ -->
+ <!-- ======================================================================= -->
+ <div id="step-exam" class="hidden w-full flex-1 flex justify-center items-start pt-2">
+ <div id="quiz-container">
+ <div class="quiz-header">
+ <h1 class="text-xl font-bold tracking-wide">BÀI THI TRẮC NGHIỆM</h1>
+ </div>
+
+ <!-- Exam Screen -->
+ <div id="quiz-screen">
+ <div class="info-bar">
+ <span>Tiến độ: <span id="q-current" class="text-sky-600">1</span>/<span id="q-total">40</span></span>
+ <span class="text-indigo-600"><i class="fa-solid fa-hourglass-half mr-1"></i>Thời gian còn lại: <span id="total-time-left">45:00</span></span>
+ <span>
+ Đúng: <span id="score-count" style="color: #28a745;">0</span> | 
+Sai: <span id="wrong-count" style="color: #dc3545;">0</span>
+ </span>
+ </div>
+ <div class="quiz-content">
+ <div id="question-text" class="question-box"></div>
+ <div id="options-list"></div>
+ <div id="exp-area" class="explanation hidden"></div>
+ <div style="text-align: right; margin-top: 20px;">
+ <button id="btn-next" class="btn-action hidden" onclick="handleNext()">
+ TIẾP THEO &rarr;
+ </button>
+ </div>
+ </div>
+ </div>
+
+ <!-- Result Screen -->
+ <div id="result-screen" class="hidden" style="text-align: center; padding: 40px 20px;">
+ <h2 class="text-xl font-bold text-slate-800">KẾT THÚC BÀI KIỂM TRA</h2>
+ <h1 id="final-stats" class="text-4xl font-black text-sky-700 my-4">0/40</h1>
+ <div id="fail-info" style="color: red; margin-bottom: 20px;" class="text-sm font-medium"></div>
+ <div class="flex flex-wrap justify-center gap-2">
+ <button class="btn-action" onclick="restartWithErrors()">
+ <i class="fa-solid fa-rotate-right"></i> ÔN LẠI CÂU SAI
+ </button>
+ <button class="btn-action" style="background:#0284c7" onclick="goToExamConfig()">
+ <i class="fa-solid fa-sliders"></i> TẠO BÀI THI MỚI
+ </button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ </main>
+
+ <!-- Notification Toast -->
+ <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs">
+ <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+ <span id="toastMessage">Thông báo!</span>
+ </div>
+
+ <!-- Modal Tiếp Tục Bài Làm (Resume Saved Progress) -->
+ <div id="resumeModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+ <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 text-center space-y-4">
+ <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
+ <i class="fa-solid fa-clock-rotate-left"></i>
+ </div>
+ <div>
+ <h3 class="font-bold text-slate-900 text-base">Phát hiện bài làm chưa hoàn thành!</h3>
+ <p class="text-xs text-slate-500 mt-1 leading-relaxed" id="resumeModalInfo">
+ Bạn đang làm dở ở <b>câu <span id="resumeQNum">1</span></b> với thời gian còn lại <b><span id="resumeTimeLeft">00:00</span></b>.
+ </p>
+ </div>
+ <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 flex justify-around font-semibold border border-slate-200">
+ <span>Đúng: <b id="resumeCorrect" class="text-emerald-600">0</b></span>
+ <span>|</span>
+ <span>Sai: <b id="resumeWrong" class="text-rose-600">0</b></span>
+ <span>|</span>
+ <span>Tổng: <b id="resumeTotal" class="text-sky-600">0</b> câu</span>
+ </div>
+ <div class="flex items-center gap-3 pt-2">
+ <button onclick="discardSavedExam()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all">
+ <i class="fa-solid fa-rotate-left mr-1"></i> Làm lại từ đầu
+ </button>
+ <button onclick="resumeSavedExam()" class="flex-1 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-md transition-all">
+ <i class="fa-solid fa-play mr-1"></i> Tiếp tục làm bài
+ </button>
+ </div>
+ </div>
+ </div>
+
+ <!-- SYSTEM CORE LOGIC -->
+ <script>
+ // Giữ nguyên toàn bộ mảng questionBank (240 câu) của bạn ở đây!
+ // (Hãy copy nguyên const questionBank = [ ... ]; từ file gốc dán vào đây)
+ const questionBank = [
+ // ... toàn bộ 240 câu hỏi từ file gốc của bạn ...
+ ];
+
+ // Hàm tự động tách tên chương từ chuỗi câu hỏi (vd: "Câu 1 (Unit 7 - I.1): ..." -> "Unit 7")
+ function getUnitName(questionObj) {
+ const match = questionObj.q.match(/\(([^-()]+?)\s*-/);
+ return match ? match[1].trim() : "Khác";
+ }
+
+ // Hàm render danh sách nút chọn chương ôn
+ function renderUnitSelector() {
+ const container = document.getElementById('unit-selector');
+ if (!container) return;
+
+ const units = [];
+ questionBank.forEach(item => {
+ const unit = getUnitName(item);
+ if (!units.includes(unit)) units.push(unit);
+ });
+
+ let html = `
+ <label class="radio-card cursor-pointer">
+ <input type="radio" name="selectedUnit" value="ALL" class="sr-only" checked>
+ <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
+ <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot shrink-0"></div>
+ <span class="text-xs font-bold text-slate-700">Toàn bộ các chương (${questionBank.length} câu)</span>
+ </div>
+ </label>
+ `;
+
+ units.forEach(unit => {
+ const count = questionBank.filter(item => getUnitName(item) === unit).length;
+ html += `
+ <label class="radio-card cursor-pointer">
+ <input type="radio" name="selectedUnit" value="${unit}" class="sr-only">
+ <div class="border-2 border-slate-200 rounded-xl p-3 text-center transition-all flex items-center justify-center gap-2">
+ <div class="w-3.5 h-3.5 rounded-full border border-slate-300 radio-dot shrink-0"></div>
+ <span class="text-xs font-bold text-slate-700">${unit} (${count} câu)</span>
+ </div>
+ </label>
+ `;
+ });
+
+ container.innerHTML = html;
+ }
+
+ let examConfig = {
+ selectedUnit: 'ALL',
+ numQuestions: 40,
+ totalExamTimeMinutes: 45
+ };
+
+ let quizBank = [];
+ let currentQuestionIndex = 0;
+ let score = 0;
+ let totalExamTimer = null;
+ let totalExamSecondsLeft = 2700;
+ let errorList = [];
+ let currentShuffledOptions = [];
+ let correctOptionIndex = 0;
+
+ window.onload = () => {
+ document.getElementById('bankBadge').innerText = `${questionBank.length} câu`;
+ renderUnitSelector();
+ checkSavedProgress();
+ };
+
+ function saveExamProgress() {
+ const progressData = {
+ quizBank: quizBank,
+ currentQuestionIndex: currentQuestionIndex,
+ score: score,
+ errorList: errorList,
+ totalExamSecondsLeft: totalExamSecondsLeft,
+ examConfig: examConfig,
+ timestamp: Date.now()
+ };
+ localStorage.setItem('QUIZ_ACTIVE_PROGRESS', JSON.stringify(progressData));
+ }
+
+ function clearExamProgress() {
+ localStorage.removeItem('QUIZ_ACTIVE_PROGRESS');
+ }
+
+ function checkSavedProgress() {
+ const saved = localStorage.getItem('QUIZ_ACTIVE_PROGRESS');
+ if (!saved) return;
+
+ try {
+ const data = JSON.parse(saved);
+ if (data && data.quizBank && data.quizBank.length > 0 && data.currentQuestionIndex < data.quizBank.length) {
+ document.getElementById('resumeQNum').innerText = data.currentQuestionIndex + 1;
+ document.getElementById('resumeTotal').innerText = data.quizBank.length;
+ document.getElementById('resumeCorrect').innerText = data.score;
+ document.getElementById('resumeWrong').innerText = data.errorList ? data.errorList.length : 0;
+ 
+const m = Math.floor(data.totalExamSecondsLeft / 60);
+ const s = data.totalExamSecondsLeft % 60;
+ document.getElementById('resumeTimeLeft').innerText = `${m < 10 ? '0' + m : m}:${s < 10 ? '0' + s : s}`;
+
+ document.getElementById('resumeModal').classList.remove('hidden');
+ }
+ } catch (e) {
+ clearExamProgress();
+ }
+ }
+
+ function resumeSavedExam() {
+ const saved = localStorage.getItem('QUIZ_ACTIVE_PROGRESS');
+ if (!saved) return;
+
+ try {
+ const data = JSON.parse(saved);
+ quizBank = data.quizBank;
+ currentQuestionIndex = data.currentQuestionIndex;
+ score = data.score;
+ errorList = data.errorList || [];
+ totalExamSecondsLeft = data.totalExamSecondsLeft;
+ examConfig = data.examConfig || examConfig;
+
+ document.getElementById('resumeModal').classList.add('hidden');
+ document.getElementById('score-count').innerText = score;
+ document.getElementById('wrong-count').innerText = errorList.length;
+
+ document.getElementById('step-config').classList.add('hidden');
+ document.getElementById('step-exam').classList.remove('hidden');
+
+ document.getElementById('result-screen').classList.add('hidden');
+ document.getElementById('quiz-screen').classList.remove('hidden');
+
+ startTotalExamTimerCustom(totalExamSecondsLeft);
+ renderQuestion();
+ showToast("Đã khôi phục bài làm thành công!", "success");
+ } catch (e) {
+ clearExamProgress();
+ showToast("Không thể phục hồi tiến độ cũ", "error");
+ }
+ }
+
+ function discardSavedExam() {
+ clearExamProgress();
+ document.getElementById('resumeModal').classList.add('hidden');
+ showToast("Đã hủy bài làm cũ. Bạn có thể bắt đầu lại!", "info");
+ }
+
+ function startTotalExamTimerCustom(secondsLeft) {
+ if (totalExamTimer) clearInterval(totalExamTimer);
+ totalExamSecondsLeft = secondsLeft;
+ updateTotalTimeDisplay();
+
+ totalExamTimer = setInterval(() => {
+ totalExamSecondsLeft--;
+ updateTotalTimeDisplay();
+ saveExamProgress();
+
+ if (totalExamSecondsLeft <= 0) {
+ clearInterval(totalExamTimer);
+ showToast("Đã hết thời gian làm bài thi!", "warning");
+ showFinalResult();
+ }
+ }, 1000);
+ }
+
+ function goToExamConfig() {
+ if (totalExamTimer) clearInterval(totalExamTimer);
+ document.getElementById('step-exam').classList.add('hidden');
+ document.getElementById('step-config').classList.remove('hidden');
+ }
+
+ function validateAndStartExam() {
+ clearExamProgress();
+ const unitRadio = document.querySelector('input[name="selectedUnit"]:checked');
+ const numQRadio = document.querySelector('input[name="numExamQuestions"]:checked');
+ const totalTimeRadio = document.querySelector('input[name="totalExamTime"]:checked');
+
+ if (!unitRadio || !numQRadio || !totalTimeRadio) {
+ showToast("Vui lòng chọn đầy đủ các thông số bắt buộc (*)", "warning");
+ return;
+ }
+
+ examConfig.selectedUnit = unitRadio.value;
+ examConfig.totalExamTimeMinutes = parseInt(totalTimeRadio.value);
+
+ // Lọc câu hỏi theo đúng chương đã chọn
+ let filteredBank = examConfig.selectedUnit === 'ALL'
+ ? [...questionBank]
+ : questionBank.filter(item => getUnitName(item) === examConfig.selectedUnit);
+
+ if (filteredBank.length === 0) {
+ showToast("Chương này hiện chưa có câu hỏi!", "warning");
+ return;
+ }
+
+ if (numQRadio.value === 'ALL') {
+ examConfig.numQuestions = filteredBank.length;
+ } else {
+ examConfig.numQuestions = parseInt(numQRadio.value);
+ }
+
+ let shuffledBank = filteredBank.sort(() => Math.random() - 0.5);
+ quizBank = shuffledBank.slice(0, Math.min(examConfig.numQuestions, shuffledBank.length));
+
+ currentQuestionIndex = 0;
+ score = 0;
+ errorList = [];
+ document.getElementById('score-count').innerText = "0";
+ document.getElementById('wrong-count').innerText = "0";
+
+ document.getElementById('step-config').classList.add('hidden');
+ document.getElementById('step-exam').classList.remove('hidden');
+
+ document.getElementById('result-screen').classList.add('hidden');
+ document.getElementById('quiz-screen').classList.remove('hidden');
+
+ startTotalExamTimerCustom(examConfig.totalExamTimeMinutes * 60);
+ renderQuestion();
+ saveExamProgress();
+ }
+
+ function updateTotalTimeDisplay() {
+ const m = Math.floor(totalExamSecondsLeft / 60);
+ const s = totalExamSecondsLeft % 60;
+ document.getElementById('total-time-left').innerText = `${m < 10 ? '0' + m : m}:${s < 10 ? '0' + s : s}`;
+ }
+
+ function renderQuestion() {
+ if (currentQuestionIndex >= quizBank.length) {
+ if (totalExamTimer) clearInterval(totalExamTimer);
+ clearExamProgress();
+ return showFinalResult();
+ }
+
+ resetQuestionUI();
+ const currentQ = quizBank[currentQuestionIndex];
+
+ document.getElementById('q-current').innerText = currentQuestionIndex + 1;
+ document.getElementById('q-total').innerText = quizBank.length;
+ document.getElementById('question-text').innerText = currentQ.q;
+
+ const list = document.getElementById('options-list');
+
+ // KIỂM TRA CHẾ ĐỘ GÕ ĐÁP ÁN (TYPING MODE)
+ if (currentQ.type === "typing") {
+ list.innerHTML = `
+ <div class="space-y-3">
+ <textarea id="typing-input" rows="3" 
+class="w-full p-4 border-2 border-slate-300 rounded-xl focus:border-sky-500 focus:outline-none text-slate-800 text-base font-medium" 
+placeholder="Nhập câu trả lời / câu dịch của bạn vào đây (Nhấn Enter để kiểm tra)..."></textarea>
+ <button id="btn-submit-typing" onclick="checkTypingAnswer()" 
+class="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-sm transition-all shadow">
+ <i class="fa-solid fa-check mr-1"></i> Kiểm Tra Đáp Án
+ </button>
+ </div>
+ `;
+ const inputBox = document.getElementById('typing-input');
+ inputBox.focus();
+ inputBox.addEventListener('keydown', function(e) {
+ if (e.key === 'Enter' && !e.shiftKey) {
+ e.preventDefault();
+ checkTypingAnswer();
+ }
+ });
+ } else {
+ // CHẾ ĐỘ TRẮC NGHIỆM A, B, C, D MẶC ĐỊNH
+ const originalOptions = currentQ.options;
+ const correctText = originalOptions[currentQ.correct];
+
+ let shuffledIndices = originalOptions.map((_, idx) => idx).sort(() => Math.random() - 0.5);
+ currentShuffledOptions = shuffledIndices.map(idx => originalOptions[idx]);
+ correctOptionIndex = currentShuffledOptions.indexOf(correctText);
+
+ currentShuffledOptions.forEach((txt, idx) => {
+ const b = document.createElement('button');
+ b.className = 'option-btn';
+ b.innerText = `${String.fromCharCode(65 + idx)}. ${txt}`;
+ b.onclick = () => validateAnswer(idx);
+ list.appendChild(b);
+ });
+ }
+
+ saveExamProgress();
+ }
+
+ function normalizeText(str) {
+ return str.toLowerCase()
+ .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"']/g, "")
+ .replace(/\s+/g, " ")
+ .trim();
+ }
+
+ function checkTypingAnswer() {
+ const inputEl = document.getElementById('typing-input');
+ const submitBtn = document.getElementById('btn-submit-typing');
+ if (!inputEl || inputEl.disabled) return;
+
+ const userAns = inputEl.value.trim();
+ if (!userAns) {
+ showToast("Bạn chưa nhập câu trả lời!", "warning");
+ return;
+ }
+
+ inputEl.disabled = true;
+ if (submitBtn) submitBtn.classList.add('hidden');
+
+ const qData = quizBank[currentQuestionIndex];
+ const isCorrect = normalizeText(userAns) === normalizeText(qData.answer);
+
+ if (isCorrect) {
+ score++;
+ document.getElementById('score-count').innerText = score;
+ inputEl.classList.add('correct');
+ } else {
+ inputEl.classList.add('wrong');
+ errorList.push(qData);
+ document.getElementById('wrong-count').innerText = errorList.length;
+ }
+
+ document.getElementById('exp-area').innerHTML = `
+ <div class="mb-2 text-emerald-800"><b>Đáp án chuẩn:</b> ${qData.answer}</div>
+ <div><b>Ghi chú / Giải thích:</b> ${qData.exp || 'Không có giải thích chi tiết.'}</div>
+ `;
+ document.getElementById('exp-area').classList.remove('hidden');
+ document.getElementById('btn-next').classList.remove('hidden');
+
+ saveExamProgress();
+ }
+
+ function validateAnswer(userPick) {
+ const qData = quizBank[currentQuestionIndex];
+ const btns = document.querySelectorAll('.option-btn');
+
+ btns.forEach(btn => btn.style.pointerEvents = 'none');
+
+ if (userPick === correctOptionIndex) {
+ score++;
+ document.getElementById('score-count').innerText = score;
+ if (userPick !== -1) btns[userPick].classList.add('correct');
+ } else {
+ if (userPick !== -1) btns[userPick].classList.add('wrong');
+ btns[correctOptionIndex].classList.add('correct');
+ errorList.push(qData);
+ document.getElementById('wrong-count').innerText = errorList.length;
+ }
+
+ document.getElementById('exp-area').innerHTML = `<b>Giải thích:</b> ${qData.exp || 'Không có giải thích chi tiết.'}`;
+ document.getElementById('exp-area').classList.remove('hidden');
+ document.getElementById('btn-next').classList.remove('hidden');
+
+ saveExamProgress();
+ }
+
+ function handleNext() {
+ currentQuestionIndex++;
+ renderQuestion();
+ }
+
+ function resetQuestionUI() {
+ document.getElementById('options-list').innerHTML = '';
+ document.getElementById('exp-area').classList.add('hidden');
+ document.getElementById('btn-next').classList.add('hidden');
+ }
+
+ function showFinalResult() {
+ if (totalExamTimer) clearInterval(totalExamTimer);
+ clearExamProgress();
+
+ document.getElementById('quiz-screen').classList.add('hidden');
+ document.getElementById('result-screen').classList.remove('hidden');
+ document.getElementById('final-stats').innerText = `${score} / ${quizBank.length}`;
+
+ const info = document.getElementById('fail-info');
+ if (errorList.length > 0) {
+ info.innerText = `Bạn còn ${errorList.length} câu chưa đạt. Bạn có thể ôn lại các câu này!`;
+ } else {
+ info.innerText = "Xuất sắc! Bạn đã làm đúng toàn bộ câu hỏi trong lượt này.";
+ }
+ }
+
+ function restartWithErrors() {
+ if (errorList.length === 0) {
+ showToast("Bạn đã làm đúng tất cả các câu!", "success");
+ goToExamConfig();
+ return;
+ }
+ quizBank = [...errorList].sort(() => Math.random() - 0.5);
+ errorList = [];
+ currentQuestionIndex = 0;
+ score = 0;
+ document.getElementById('score-count').innerText = "0";
+ document.getElementById('wrong-count').innerText = "0";
+
+ document.getElementById('result-screen').classList.add('hidden');
+ document.getElementById('quiz-screen').classList.remove('hidden');
+
+ startTotalExamTimerCustom(examConfig.totalExamTimeMinutes * 60);
+ renderQuestion();
+ saveExamProgress();
+ }
+
+ function showToast(msg, type = "info") {
+ const toast = document.getElementById('toast');
+ const toastMsg = document.getElementById('toastMessage');
+ const toastIcon = document.getElementById('toastIcon');
+
+ toastMsg.textContent = msg;
+
+ if (type === "success") {
+ toastIcon.className = "fa-solid fa-circle-check text-emerald-400 text-base";
+ } else if (type === "warning") {
+ toastIcon.className = "fa-solid fa-triangle-exclamation text-amber-400 text-base";
+ } else if (type === "error") {
+ toastIcon.className = "fa-solid fa-circle-xmark text-rose-400 text-base";
+ } else {
+ toastIcon.className = "fa-solid fa-circle-info text-sky-400 text-base";
+ }
+
+ toast.classList.remove('translate-y-20', 'opacity-0');
+ toast.classList.add('translate-y-0', 'opacity-100');
+
+ setTimeout(() => {
+ toast.classList.remove('translate-y-0', 'opacity-100');
+ toast.classList.add('translate-y-20', 'opacity-0');
+ }, 3000);
+ }
+ </script>
 </body>
 </html>
